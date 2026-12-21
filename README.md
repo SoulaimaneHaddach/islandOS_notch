@@ -6,6 +6,3 @@ notchlet turns the notch into a small live space for quick info and controls, in
 
 ## Status
 Work in progress.
-
-## License
-MIT
