@@ -3,7 +3,7 @@ import Foundation
 struct IslandLayout {
     static let wideWidthPerSide: CGFloat = 58
     static let musicWidthPerSide: CGFloat = 40
-    static let expandedWidth: CGFloat = 380
+    static let expandedWidth: CGFloat = 400
     static let expandedMusicWidth: CGFloat = 660
     static let toolsWidth: CGFloat = 298
     static let springMargin: CGFloat = 36

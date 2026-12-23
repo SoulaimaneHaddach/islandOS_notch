@@ -74,7 +74,12 @@ struct IslandView: View {
         .frame(width: model.expandedSize.width, alignment: .leading)
         .padding(.top, model.notchHeight)
         .overlay(alignment: .topLeading) {
-            PageButtons(pages: model.pages, current: model.page, show: showPage)
+            PageButtons(
+                pages: model.pages,
+                current: model.page,
+                isGitHubNextToSong: model.isGitHubNextToSong,
+                show: showPage
+            )
                 .frame(height: model.notchHeight)
                 .padding(.leading, 14)
         }
@@ -100,6 +105,13 @@ struct IslandView: View {
             CopiedPage(copied: model.copied, isBlocked: model.isCopyBlocked, copy: copyAgain)
         case .focus:
             FocusPage(week: model.focusWeek)
+        case .gitHub:
+            if model.isGitHubNextToSong {
+                tools
+                    .frame(width: IslandLayout.toolsWidth)
+            } else {
+                GitHubView(state: model.gitHub, isNextToSong: false)
+            }
         }
     }
 
@@ -114,8 +126,13 @@ struct IslandView: View {
                     }
                     divider(height: 74)
                 }
-                tools
-                    .frame(width: model.song == nil ? nil : IslandLayout.toolsWidth)
+                if model.isGitHubNextToSong {
+                    GitHubView(state: model.gitHub, isNextToSong: true)
+                        .frame(width: IslandLayout.toolsWidth)
+                } else {
+                    tools
+                        .frame(width: model.song == nil ? nil : IslandLayout.toolsWidth)
+                }
             }
             if model.isMirrorOpen, model.song == nil {
                 mirror

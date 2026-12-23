@@ -28,4 +28,12 @@ final class IslandModel {
     var pageOffset = 0.0
     var copied: [CopiedText] = []
     var isCopyBlocked = false
+    var gitHub = GitHubState.off
+    var songNeighbor = SongNeighbor.tools
+
+    var isGitHubNextToSong: Bool {
+        guard songNeighbor == .gitHub, case .ready = gitHub else { return false }
+        let isMeetingSoon = nextEvent?.link != nil && nextEvent?.isSoon(at: .now) == true
+        return song != nil && !isMirrorOpen && !isMeetingSoon
+    }
 }

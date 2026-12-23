@@ -19,6 +19,7 @@ struct SettingsView: View {
                 BreakStepper()
                 SettingToggle("Focus history", setting: .focusHistory)
             }
+            GitHubSettings()
             FriendSettings("First friend in the menu bar", friend: .first)
             FriendSettings("Second friend in the menu bar", friend: .second)
             Section {

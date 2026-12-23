@@ -17,6 +17,7 @@ final class IslandController {
     private var fileDragMonitor: FileDragMonitor?
     private var swipeMonitor: SwipeMonitor?
     private var copyMonitor: CopyMonitor?
+    private var gitHubMonitor: GitHubMonitor?
     private var lastPageSize: CGSize?
     private var coverSong: Song?
     private var coverTask: Task<Void, Never>?
@@ -61,6 +62,7 @@ final class IslandController {
         watchSwipes()
         watchBattery()
         watchMusic()
+        watchGitHub()
         watchSettings()
     }
 
@@ -149,6 +151,13 @@ final class IslandController {
             model.page = page
             model.pageOffset = 0
             updateExpandedSize()
+        }
+    }
+
+    private func watchGitHub() {
+        gitHubMonitor = GitHubMonitor { [weak self] state in
+            self?.model.gitHub = state
+            self?.applyPages()
         }
     }
 
@@ -272,6 +281,8 @@ final class IslandController {
         if !Setting.keepAwake.isOn, model.isAwake {
             toggleAwake()
         }
+        model.songNeighbor = SongNeighbor.saved
+        gitHubMonitor?.update()
         applyPages()
         updateMood()
     }
@@ -283,6 +294,7 @@ final class IslandController {
         var pages = [IslandPage.home]
         if Setting.copied.isOn { pages.append(.copied) }
         if Setting.focusHistory.isOn { pages.append(.focus) }
+        if model.gitHub != .off { pages.append(.gitHub) }
         guard pages != model.pages else { return }
         model.pages = pages
         if !pages.contains(model.page) {
@@ -418,6 +430,7 @@ final class IslandController {
             closeMirror()
             return
         }
+        showPage(.home)
         Task {
             let isReady = await camera.prepare()
             guard model.state == .expanded, !model.isMirrorOpen else { return }
@@ -496,6 +509,7 @@ final class IslandController {
             guard model.state != .expanded else { return }
             removeMissingFiles()
             model.focusWeek = FocusHistory.lastWeek()
+            gitHubMonitor?.update()
             setState(.expanded)
             HoverFeel.play()
         } else if model.state == .expanded {
