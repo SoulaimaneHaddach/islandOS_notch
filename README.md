@@ -72,7 +72,7 @@ notchlet collects no data and runs in the macOS App Sandbox.
 - **Camera:** on only while the mirror is open. Nothing is recorded, saved or sent.
 - **Calendar:** never changed, saved or sent anywhere. A meeting link opens only when you click Join.
 - **Files:** the shelf only remembers where your files are, and forgets them when you quit.
-- **Copied things:** kept only in memory and never sent anywhere. The list is gone when you quit. It shows every text you copy, passwords too, so clear it or turn it off in the settings if you share your screen.
+- **Copied things:** kept only in memory and never sent anywhere. The list is gone when you quit. It shows every text you copy, passwords too, so turn it off in the settings if you share your screen. That also empties the list.
 - **Mouse position:** used only to open the island and to let your friends see your mouse. It is not saved.
 
 ## How it works
