@@ -6,6 +6,7 @@ final class IslandController {
     private let minutesBeforeEvent = 10
     private let model = IslandModel()
     private let panel = IslandPanel()
+    private let keepAwake = KeepAwake()
     private var layout: IslandLayout?
     private var mouseMonitors: [Any] = []
     private var batteryMonitor: BatteryMonitor?
@@ -21,6 +22,7 @@ final class IslandController {
             model: model,
             startFocus: { [weak self] minutes in self?.startFocus(minutes: minutes) },
             stopFocus: { [weak self] in self?.stopFocus() },
+            toggleAwake: { [weak self] in self?.toggleAwake() },
             sendMusicCommand: { [weak self] command in self?.sendMusicCommand(command) }
         ))
         hostingView.sizingOptions = []
@@ -160,6 +162,11 @@ final class IslandController {
     private func stopFocus() {
         focusTask?.cancel()
         model.focus = nil
+    }
+
+    private func toggleAwake() {
+        model.isAwake.toggle()
+        keepAwake.set(model.isAwake)
     }
 
     private func finishFocus() {

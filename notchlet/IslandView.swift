@@ -5,6 +5,7 @@ struct IslandView: View {
     let model: IslandModel
     let startFocus: (Int) -> Void
     let stopFocus: () -> Void
+    let toggleAwake: () -> Void
     let sendMusicCommand: (MusicCommand) -> Void
 
     private var size: CGSize {
@@ -57,7 +58,13 @@ struct IslandView: View {
                 }
                 SongProgress(song: song)
             }
-            FocusControls(session: model.focus, start: startFocus, stop: stopFocus)
+            HStack(spacing: 10) {
+                FocusControls(session: model.focus, start: startFocus, stop: stopFocus)
+                Capsule()
+                    .fill(.white.opacity(0.2))
+                    .frame(width: 1, height: 20)
+                AwakeButton(isAwake: model.isAwake, toggle: toggleAwake)
+            }
             if let event = model.nextEvent {
                 EventRow(event: event)
             }

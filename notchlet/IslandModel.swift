@@ -12,6 +12,7 @@ final class IslandModel {
     var notchHeight: CGFloat = 0
     var battery: BatteryStatus?
     var focus: FocusSession?
+    var isAwake = false
     var nextEvent: CalendarEvent?
     var song: Song?
     var cover: NSImage?
