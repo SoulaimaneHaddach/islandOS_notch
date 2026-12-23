@@ -32,11 +32,13 @@ struct IslandView: View {
     }
 
     private var content: some View {
-        Text("allo salamo elikom")
-            .font(.headline)
-            .foregroundStyle(.white)
-            .frame(width: model.expandedSize.width, height: IslandLayout.expandedContentHeight)
-            .padding(.top, model.notchHeight)
-            .opacity(model.isExpanded ? 1 : 0)
+        TimelineView(.everyMinute) { context in
+            Text(context.date, format: .dateTime.hour().minute())
+        }
+        .font(.headline)
+        .foregroundStyle(.white)
+        .frame(width: model.expandedSize.width, height: IslandLayout.expandedContentHeight)
+        .padding(.top, model.notchHeight)
+        .opacity(model.isExpanded ? 1 : 0)
     }
 }
