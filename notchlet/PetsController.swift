@@ -4,6 +4,7 @@ import SwiftUI
 @MainActor
 final class PetsController {
     static let distanceFromNotch = 80.0...170.0
+    private let scarySpeed = 1000.0
     private let pets = [Pet(friend: .first), Pet(friend: .second)]
     private var isPlaying = false
     private var mood = PetMood.normal
@@ -11,7 +12,8 @@ final class PetsController {
     private let panel = PetPanel()
     private var layout: IslandLayout?
     private var playTask: Task<Void, Never>?
-    private var mouseMonitor: Any?
+    private var mouseMonitors: [Any] = []
+    private var lastMove: (position: CGPoint, time: TimeInterval)?
     private var settingTask: Task<Void, Never>?
 
     func start(islandWidth: @escaping () -> Double) {
@@ -23,9 +25,7 @@ final class PetsController {
         hostingView.safeAreaRegions = []
         panel.contentView = hostingView
         moveToNotch()
-        mouseMonitor = NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved) { [weak self] _ in
-            self?.mouseMoved()
-        }
+        watchMouse()
         settingTask = Task { [weak self] in
             for await _ in NotificationCenter.default.notifications(named: UserDefaults.didChangeNotification) {
                 self?.update()
@@ -51,6 +51,16 @@ final class PetsController {
             ), display: true)
         }
         update()
+    }
+
+    private func watchMouse() {
+        let moves = NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved) { [weak self] event in
+            self?.mouseMoved(at: event.timestamp)
+        }
+        let clicks = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown) { [weak self] _ in
+            self?.mouseClicked()
+        }
+        mouseMonitors = [moves, clicks].compactMap { $0 }
     }
 
     private func update() {
@@ -141,17 +151,34 @@ final class PetsController {
         panel.orderOut(nil)
     }
 
-    private func mouseMoved() {
+    private func mouseMoved(at time: TimeInterval) {
         guard let layout else { return }
         let mouse = NSEvent.mouseLocation
-        guard isPlaying else {
-            pets.forEach { $0.mouseMoved(to: mouse) }
-            return
-        }
-        let areStill = pets.allSatisfy { !$0.model.pose.isMoving }
-        if areStill, pets.contains(where: { $0.isTouched(by: mouse) }) {
+        let isFast = speed(to: mouse, at: time) > scarySpeed
+        lastMove = (mouse, time)
+        if isPlaying {
+            guard isFast, canStopGame, pets.contains(where: { $0.isTouched(by: mouse) }) else { return }
             restartGames(in: layout)
-            pets.forEach { $0.mouseMoved(to: mouse) }
         }
+        pets.forEach { $0.mouseMoved(to: mouse, isFast: isFast) }
+    }
+
+    private func mouseClicked() {
+        let mouse = NSEvent.mouseLocation
+        guard let layout, let pet = pets.first(where: { $0.isTouched(by: mouse) }) else { return }
+        if isPlaying {
+            guard canStopGame else { return }
+            restartGames(in: layout)
+        }
+        pet.cuddle()
+    }
+
+    private var canStopGame: Bool {
+        pets.allSatisfy { !$0.model.pose.isMoving }
+    }
+
+    private func speed(to mouse: CGPoint, at time: TimeInterval) -> Double {
+        guard let lastMove, time > lastMove.time else { return 0 }
+        return hypot(mouse.x - lastMove.position.x, mouse.y - lastMove.position.y) / (time - lastMove.time)
     }
 }

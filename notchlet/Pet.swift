@@ -3,10 +3,17 @@ import SwiftUI
 
 @MainActor
 final class Pet {
+    private enum Feeling {
+        case calm
+        case scared
+        case happy
+    }
+
     let model: PetModel
     weak var friend: Pet?
     var islandWidth: () -> Double = { 0 }
     private var mood = PetMood.normal
+    private var isMouseOver = false
     private let hiddenDepth = 24.0
     private var layout: IslandLayout?
     private var lifeTask: Task<Void, Never>?
@@ -28,7 +35,7 @@ final class Pet {
         model.position = freeSpot(in: layout, side: isLeft ? -1 : 1)
         self.layout = layout
         model.isFacingLeft = !isLeft
-        startLife(in: layout, isScared: false)
+        startLife(in: layout, feeling: .calm)
     }
 
     func stop() {
@@ -40,7 +47,7 @@ final class Pet {
     func setMood(_ mood: PetMood, isPlaying: Bool) {
         self.mood = mood
         guard let layout, !isPlaying, !model.pose.isMoving else { return }
-        startLife(in: layout, isScared: false)
+        startLife(in: layout, feeling: .calm)
     }
 
     func beginPlay() {
@@ -51,7 +58,7 @@ final class Pet {
 
     func endPlay() {
         guard let layout else { return }
-        startLife(in: layout, isScared: false)
+        startLife(in: layout, feeling: .calm)
     }
 
     func face(_ position: Double) {
@@ -75,17 +82,24 @@ final class Pet {
         return abs(across) < 22 && layout.screenFrame.maxY - mouse.y < layout.notchSize.height
     }
 
-    func mouseMoved(to mouse: CGPoint) {
+    func cuddle() {
+        guard let layout, !model.pose.isMoving else { return }
+        startLife(in: layout, feeling: .happy)
+    }
+
+    func mouseMoved(to mouse: CGPoint, isFast: Bool) {
         guard let layout, !model.pose.isMoving else { return }
         let across = mouse.x - layout.notchCenterX - model.position
         let below = layout.screenFrame.maxY - mouse.y
-        if isTouched(by: mouse) {
-            startLife(in: layout, isScared: true)
+        let wasMouseOver = isMouseOver
+        isMouseOver = isTouched(by: mouse)
+        if isFast, isMouseOver, !wasMouseOver {
+            startLife(in: layout, feeling: .scared)
             return
         }
         let isNear = abs(across) < 160 && below < 120
         if isNear, model.pose == .sleeping, abs(across) < 80 {
-            startLife(in: layout, isScared: false)
+            startLife(in: layout, feeling: .calm)
         }
         let direction = isNear ? (across / 160 * 4).rounded() / 4 : nil
         if model.mouseDirection != direction {
@@ -93,13 +107,16 @@ final class Pet {
         }
     }
 
-    private func startLife(in layout: IslandLayout, isScared: Bool) {
+    private func startLife(in layout: IslandLayout, feeling: Feeling) {
         lifeTask?.cancel()
         model.pose = .sitting
         let isBehindIsland = abs(model.position) < islandWidth() / 2
         lifeTask = Task { [weak self] in
-            if isScared || isBehindIsland {
+            if feeling == .scared || isBehindIsland {
                 await self?.move(in: layout, pose: .running)
+            }
+            if feeling == .happy {
+                await self?.stay(.happy, seconds: 2.5...3.5)
             }
             while !Task.isCancelled {
                 await self?.rest()
