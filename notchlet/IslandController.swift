@@ -173,18 +173,23 @@ final class IslandController {
         guard let song else {
             coverTask?.cancel()
             coverSong = nil
-            model.cover = nil
+            showCover(nil)
             return
         }
         guard !song.isSameTrack(as: coverSong) else { return }
         coverSong = song
-        model.cover = nil
+        showCover(nil)
         coverTask?.cancel()
         coverTask = Task { [weak self] in
             let cover = await MusicRemote.cover(from: song.player)
             guard !Task.isCancelled else { return }
-            self?.model.cover = cover
+            self?.showCover(cover)
         }
+    }
+
+    private func showCover(_ cover: NSImage?) {
+        model.cover = cover
+        model.coverColor = cover?.albumColor
     }
 
     private func sendMusicCommand(_ command: MusicCommand) {

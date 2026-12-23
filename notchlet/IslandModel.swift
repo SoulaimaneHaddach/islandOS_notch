@@ -1,5 +1,6 @@
 import AppKit
 import Observation
+import SwiftUI
 
 @MainActor
 @Observable
@@ -16,6 +17,7 @@ final class IslandModel {
     var nextEvent: CalendarEvent?
     var song: Song?
     var cover: NSImage?
+    var coverColor: Color?
     var files: [URL] = []
     var isDroppingFile = false
 }

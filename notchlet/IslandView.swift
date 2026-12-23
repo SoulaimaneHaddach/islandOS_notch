@@ -42,6 +42,7 @@ struct IslandView: View {
             .ignoresSafeArea()
             .animation(motion, value: model.state)
             .animation(motion, value: model.expandedSize)
+            .animation(.smooth, value: model.coverColor)
     }
 
     private var motion: Animation {
@@ -56,7 +57,7 @@ struct IslandView: View {
         VStack(spacing: 12) {
             HStack(spacing: 20) {
                 if let song = model.song {
-                    SongPanel(song: song, cover: model.cover, send: sendMusicCommand)
+                    SongPanel(song: song, cover: model.cover, color: model.coverColor, send: sendMusicCommand)
                     divider(height: 74)
                 }
                 tools
@@ -132,7 +133,7 @@ struct IslandView: View {
                     SongCover(cover: model.cover, player: song.player, size: 22)
                 }
                 Spacer()
-                SoundWave(isPlaying: true)
+                SoundWave(isPlaying: true, color: model.coverColor ?? .pink)
             case .collapsed, .expanded:
                 EmptyView()
             }

@@ -3,6 +3,7 @@ import SwiftUI
 struct SongPanel: View {
     let song: Song
     let cover: NSImage?
+    let color: Color?
     let send: (MusicCommand) -> Void
 
     var body: some View {
@@ -18,7 +19,7 @@ struct SongPanel: View {
                 }
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                SongProgress(song: song)
+                SongProgress(song: song, color: color ?? .white)
                 MusicControls(isPlaying: song.isPlaying, send: send)
             }
         }

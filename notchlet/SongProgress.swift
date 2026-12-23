@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SongProgress: View {
     let song: Song
+    let color: Color
 
     var body: some View {
         TimelineView(.periodic(from: song.updatedAt, by: 1)) { context in
@@ -29,7 +30,7 @@ struct SongProgress: View {
             .overlay {
                 GeometryReader { geometry in
                     Rectangle()
-                        .fill(.white)
+                        .fill(color)
                         .frame(width: geometry.size.width * fraction)
                 }
             }
