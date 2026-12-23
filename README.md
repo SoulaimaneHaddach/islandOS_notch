@@ -24,14 +24,14 @@ notchlet turns the notch into a small live space for music, a focus timer, files
 
 **In the menu bar**
 
-- **Two friends** live next to the notch. Each one can be a cat or a robot, in any color you like. They walk, sleep, look at your mouse, play ball and chase each other. They dance when a song plays, put on glasses and sit still during a focus session, and get tired when the battery is low. They run away if you touch them. You can also keep just one, or none.
+- **Two friends** live next to the notch. Each one can be a cat or a robot, in any color you like. They walk, sleep, look at your mouse, play ball and chase each other. They dance when a song plays, put on glasses and sit still during a focus session, and get tired when the battery is low. Click one to pet it, but come slowly: a fast mouse scares them away. You can also keep just one, or none.
 
 **Settings**
 
 - Turn off anything you don't want.
 - Open notchlet at login, off by default.
 
-notchlet also follows the Reduce Motion accessibility setting. In Low Power Mode, your friends stay where they are to save battery, and only run if you touch them.
+notchlet also follows the Reduce Motion accessibility setting. In Low Power Mode, your friends stay where they are to save battery, and only run if a fast mouse scares them.
 
 ## Requirements
 
