@@ -5,6 +5,9 @@ struct Song: Equatable {
     let artist: String
     let isPlaying: Bool
     let player: MusicPlayer
+    let duration: TimeInterval
+    let startPosition: TimeInterval
+    let updatedAt: Date
 
     init?(info: [AnyHashable: Any]?, player: MusicPlayer) {
         guard let title = info?["Name"] as? String, !title.isEmpty,
@@ -13,6 +16,14 @@ struct Song: Equatable {
         self.artist = info?["Artist"] as? String ?? ""
         self.isPlaying = state == "Playing"
         self.player = player
+        self.duration = (info?["Duration"] as? Double ?? 0) / 1000
+        self.startPosition = info?["Playback Position"] as? Double ?? 0
+        self.updatedAt = .now
+    }
+
+    func position(at date: Date) -> TimeInterval {
+        let playedSince = isPlaying ? max(0, date.timeIntervalSince(updatedAt)) : 0
+        return min(startPosition + playedSince, duration)
     }
 
     func isSameTrack(as other: Song?) -> Bool {

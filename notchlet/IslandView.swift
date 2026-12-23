@@ -55,6 +55,7 @@ struct IslandView: View {
                 SongRow(song: song, cover: model.cover) {
                     MusicControls(isPlaying: song.isPlaying, send: sendMusicCommand)
                 }
+                SongProgress(song: song)
             }
             FocusControls(session: model.focus, start: startFocus, stop: stopFocus)
             if let event = model.nextEvent {

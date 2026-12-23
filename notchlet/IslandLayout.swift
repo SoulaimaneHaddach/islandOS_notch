@@ -8,7 +8,7 @@ struct IslandLayout {
     static let springMargin: CGFloat = 16
     static let expandedContentHeight: CGFloat = 58
     static let eventHeight: CGFloat = 48
-    static let musicControlsHeight: CGFloat = 50
+    static let musicControlsHeight: CGFloat = 76
 
     let screenFrame: CGRect
     let notchSize: CGSize
