@@ -126,7 +126,7 @@ struct IslandView: View {
                 EmptyView()
             }
         }
-        .padding(.horizontal, model.state == .music ? 12 : 20)
+        .padding(.horizontal, 12)
         .font(.headline)
         .foregroundStyle(wideColor)
         .frame(width: model.state == .music ? model.musicSize.width : model.wideSize.width, height: model.notchHeight)

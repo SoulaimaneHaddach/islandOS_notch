@@ -2,8 +2,9 @@ import Foundation
 
 struct IslandLayout {
     static let extraWidthPerSide: CGFloat = 0
-    static let wideWidthPerSide: CGFloat = 76
+    static let wideWidthPerSide: CGFloat = 58
     static let musicWidthPerSide: CGFloat = 40
+    static let songWidthPerSide: CGFloat = 76
     static let songContentHeight: CGFloat = 52
     static let expandedWidth: CGFloat = 380
     static let springMargin: CGFloat = 16
@@ -24,7 +25,7 @@ struct IslandLayout {
     }
 
     var songSize: CGSize {
-        CGSize(width: wideSize.width, height: notchSize.height + Self.songContentHeight)
+        CGSize(width: notchSize.width + Self.songWidthPerSide * 2, height: notchSize.height + Self.songContentHeight)
     }
 
     var musicSize: CGSize {
@@ -33,7 +34,7 @@ struct IslandLayout {
 
     var expandedSize: CGSize {
         CGSize(
-            width: max(Self.expandedWidth, wideSize.width),
+            width: max(Self.expandedWidth, songSize.width),
             height: notchSize.height + Self.expandedContentHeight + (showsSong ? Self.musicControlsHeight : 0)
         )
     }
@@ -46,17 +47,9 @@ struct IslandLayout {
     }
 
     func isMouseOnIsland(_ mouse: CGPoint, state: IslandState) -> Bool {
-        var area = frame(for: size(for: state))
+        var area = frame(for: state == .expanded ? expandedSize : collapsedSize)
         area.size.height += 10
         return area.contains(mouse)
-    }
-
-    private func size(for state: IslandState) -> CGSize {
-        switch state {
-        case .collapsed, .newSong, .music: collapsedSize
-        case .charging, .focus, .focusDone, .eventSoon: wideSize
-        case .expanded: expandedSize
-        }
     }
 
     private func frame(for size: CGSize) -> CGRect {
