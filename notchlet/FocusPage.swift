@@ -17,20 +17,12 @@ struct FocusPage: View {
 
     var body: some View {
         HStack(spacing: 20) {
-            HStack(spacing: 10) {
-                Text("\(today)")
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
-                    .foregroundStyle(.orange)
-                    .contentTransition(.numericText())
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(today == 1 ? "session today" : "sessions today")
-                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                    Text("\(total) in 7 days")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .fixedSize()
+            BigNumber(
+                number: today,
+                color: .orange,
+                title: today == 1 ? "session today" : "sessions today",
+                subtitle: "\(total) in 7 days"
+            )
             Spacer(minLength: 0)
             HStack(spacing: 6) {
                 ForEach(week) { day in
