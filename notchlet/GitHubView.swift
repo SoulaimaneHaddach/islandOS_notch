@@ -58,6 +58,7 @@ struct GitHubSquares: View {
 
     var body: some View {
         Canvas { context, size in
+            guard size.width > 0, size.height > 0 else { return }
             let step = size.height / 6.8
             let side = step * 0.8
             let shown = weeks.suffix(Int((size.width + step - side) / step))
