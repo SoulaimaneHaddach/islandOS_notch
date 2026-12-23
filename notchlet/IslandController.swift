@@ -122,7 +122,7 @@ final class IslandController {
         if layout.isMouseOnIsland(NSEvent.mouseLocation, state: model.state) {
             guard model.state != .expanded else { return }
             setState(.expanded)
-            NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+            HoverFeel.play()
         } else if model.state == .expanded {
             setState(restingState)
         }
