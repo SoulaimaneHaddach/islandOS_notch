@@ -7,7 +7,6 @@ final class Pet {
     weak var friend: Pet?
     var islandWidth: () -> Double = { 0 }
     private let hiddenDepth = 24.0
-    private let peekDepth = 2.0
     private var layout: IslandLayout?
     private var lifeTask: Task<Void, Never>?
 
@@ -127,28 +126,24 @@ final class Pet {
 
     func travel(to target: Double, pose: PetPose) async {
         guard !Task.isCancelled else { return }
-        let isRunning = pose == .running
-        let speed = isRunning ? model.kind.runningSpeed : model.kind.walkingSpeed
+        let speed = pose == .running ? model.kind.runningSpeed : model.kind.walkingSpeed
         let isGoingLeft = target < model.position
         model.mouseDirection = nil
         model.isFacingLeft = isGoingLeft
         model.pose = pose
         if (target < 0) != (model.position < 0) {
-            await passBehindIsland(toLeft: isGoingLeft, speed: speed, isRunning: isRunning)
+            await passBehindIsland(toLeft: isGoingLeft, speed: speed)
         }
         await go(to: target, speed: speed)
         guard !Task.isCancelled else { return }
         model.pose = .sitting
     }
 
-    private func passBehindIsland(toLeft isGoingLeft: Bool, speed: Double, isRunning: Bool) async {
+    private func passBehindIsland(toLeft isGoingLeft: Bool, speed: Double) async {
         let exit: Double = isGoingLeft ? -1 : 1
         let edge = islandWidth() / 2
         await go(to: -exit * (edge - hiddenDepth), speed: speed)
         await go(to: exit * (edge - hiddenDepth), speed: 400)
-        await go(to: exit * (edge - peekDepth), speed: speed)
-        guard !Task.isCancelled else { return }
-        try? await Task.sleep(for: .seconds(isRunning ? 0.3 : 1))
     }
 
     private func go(to target: Double, speed: Double) async {
