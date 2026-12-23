@@ -7,6 +7,9 @@ struct LoginToggle: View {
     var body: some View {
         Toggle("Open at login", isOn: Binding(get: { isOn }, set: { setOpenAtLogin($0) }))
             .onAppear { refresh() }
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                refresh()
+            }
     }
 
     private func setOpenAtLogin(_ shouldOpen: Bool) {
