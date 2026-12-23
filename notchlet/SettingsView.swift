@@ -16,18 +16,15 @@ struct SettingsView: View {
                 FocusLengthStepper("Second button", length: .medium)
                 FocusLengthStepper("Third button", length: .long)
             }
-            Section("Menu bar friends") {
-                SettingToggle("Orange cat", setting: .orangeCat)
-                SettingToggle("White cat", setting: .whiteCat)
-                SettingToggle("Robot", setting: .robot)
-            }
+            FriendSettings("First friend in the menu bar", friend: .first)
+            FriendSettings("Second friend in the menu bar", friend: .second)
             Section("General") {
                 SettingToggle("Click feel when the island opens", setting: .hoverFeel)
                 LoginToggle()
             }
         }
         .formStyle(.grouped)
-        .frame(width: 400, height: 690)
+        .frame(width: 400, height: 720)
     }
 }
 

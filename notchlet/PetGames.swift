@@ -6,7 +6,8 @@ struct PetGames {
     let second: Pet
     let ball: BallModel
 
-    func playBall(side: Double, notchWidth: Double) async {
+    func playBall(notchWidth: Double) async {
+        let side: Double = first.model.position < 0 ? -1 : 1
         let firstSpot = side * (notchWidth / 2 + 95)
         let secondSpot = side * (notchWidth / 2 + 165)
         async let secondArrives: Void = second.travel(to: secondSpot, pose: .walking)

@@ -6,7 +6,7 @@ struct PetStage: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            ForEach(pets.filter(\.isVisible), id: \.kind) { pet in
+            ForEach(pets, id: \.friend) { pet in
                 PetView(model: pet)
             }
             BallView(ball: ball)
@@ -25,7 +25,7 @@ struct PetView: View {
     }
 
     var body: some View {
-        petBody
+        PetBody(kind: model.kind, pose: model.pose, look: model.mouseDirection.map { $0 * side }, color: model.color)
             .scaleEffect(x: side)
             .overlay(alignment: .top) {
                 if model.pose == .sleeping {
@@ -34,18 +34,26 @@ struct PetView: View {
                         .transition(.opacity)
                 }
             }
-            .shadow(color: .black.opacity(0.35), radius: 1)
             .animation(.easeInOut(duration: 0.25), value: model.pose)
             .offset(x: model.position, y: -model.jumpHeight)
     }
+}
 
-    @ViewBuilder
-    private var petBody: some View {
-        let look = model.mouseDirection.map { $0 * side }
-        switch model.kind {
-        case .orangeCat: CatBody(pose: model.pose, look: look ?? 0.3, colors: .orange)
-        case .whiteCat: CatBody(pose: model.pose, look: look ?? 0.3, colors: .white)
-        case .robot: RobotBody(pose: model.pose, look: look ?? 0)
+struct PetBody: View {
+    let kind: PetKind
+    let pose: PetPose
+    let look: Double?
+    let color: Int
+
+    var body: some View {
+        let colors = PetColors(hex: color)
+        Group {
+            switch kind {
+            case .cat: CatBody(pose: pose, look: look ?? 0.3, colors: colors)
+            case .robot: RobotBody(pose: pose, look: look ?? 0, colors: colors)
+            case .nobody: EmptyView()
+            }
         }
+        .shadow(color: colors.outline, radius: 1)
     }
 }

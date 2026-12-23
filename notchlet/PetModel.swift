@@ -1,31 +1,33 @@
 import Observation
 
-enum PetKind {
-    case orangeCat
-    case whiteCat
+enum PetKind: String {
+    case cat
     case robot
+    case nobody
 
-    var setting: Setting {
-        switch self {
-        case .orangeCat: .orangeCat
-        case .whiteCat: .whiteCat
-        case .robot: .robot
-        }
+    var walkingSpeed: Double {
+        self == .cat ? 28 : 22
+    }
+
+    var runningSpeed: Double {
+        self == .cat ? 110 : 85
     }
 }
 
 @MainActor
 @Observable
 final class PetModel {
-    let kind: PetKind
-    var isVisible = false
+    let friend: Friend
+    var kind = PetKind.nobody
+    var color: Int
     var position = 0.0
     var pose = PetPose.sitting
     var mouseDirection: Double?
     var isFacingLeft = false
     var jumpHeight = 0.0
 
-    init(kind: PetKind) {
-        self.kind = kind
+    init(friend: Friend) {
+        self.friend = friend
+        color = friend.color
     }
 }

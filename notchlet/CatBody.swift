@@ -3,7 +3,7 @@ import SwiftUI
 struct CatBody: View {
     let pose: PetPose
     let look: Double
-    let colors: CatColors
+    let colors: PetColors
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -41,20 +41,20 @@ struct CatBody: View {
     }
 
     private func drawWalking(in context: GraphicsContext, step: Double) {
-        drawLine(in: context, color: colors.fur, width: 2.6, from: (8, 14), bend: (1, 13), to: (3, 5 + sin(step / 2)))
-        drawLeg(in: context, color: colors.darkFur, x: 11, step: step + .pi)
-        drawLeg(in: context, color: colors.darkFur, x: 25, step: step)
-        drawLeg(in: context, color: colors.fur, x: 9, step: step)
-        drawLeg(in: context, color: colors.fur, x: 23, step: step + .pi)
+        drawLine(in: context, color: colors.main, width: 2.6, from: (8, 14), bend: (1, 13), to: (3, 5 + sin(step / 2)))
+        drawLeg(in: context, color: colors.detail, x: 11, step: step + .pi)
+        drawLeg(in: context, color: colors.detail, x: 25, step: step)
+        drawLeg(in: context, color: colors.main, x: 9, step: step)
+        drawLeg(in: context, color: colors.main, x: 23, step: step + .pi)
         let back = CGRect(x: 6.5, y: 10.5, width: 21, height: 9.5)
-        context.fill(Path(roundedRect: back, cornerRadius: 4.75), with: .color(colors.fur))
+        context.fill(Path(roundedRect: back, cornerRadius: 4.75), with: .color(colors.main))
         for x in [11, 14.5, 18] {
-            drawLine(in: context, color: colors.darkFur, width: 1.2, from: (x, 11), bend: (x, 12.5), to: (x, 14))
+            drawLine(in: context, color: colors.detail, width: 1.2, from: (x, 11), bend: (x, 12.5), to: (x, 14))
         }
     }
 
     private func drawSitting(in context: GraphicsContext) {
-        drawLine(in: context, color: colors.fur, width: 2.6, from: (12, 23.5), bend: (4, 25), to: (4.5, 19))
+        drawLine(in: context, color: colors.main, width: 2.6, from: (12, 23.5), bend: (4, 25), to: (4.5, 19))
         let back = Path { path in
             path.move(to: CGPoint(x: 14, y: 11))
             path.addCurve(to: CGPoint(x: 12, y: 25.8), control1: CGPoint(x: 8, y: 14), control2: CGPoint(x: 8, y: 25.8))
@@ -62,11 +62,11 @@ struct CatBody: View {
             path.addCurve(to: CGPoint(x: 23, y: 11), control1: CGPoint(x: 27, y: 24), control2: CGPoint(x: 26, y: 14))
             path.closeSubpath()
         }
-        context.fill(back, with: .color(colors.fur))
+        context.fill(back, with: .color(colors.main))
         for y in [17, 19.5, 22] {
-            drawLine(in: context, color: colors.darkFur, width: 1.2, from: (10.2, y), bend: (11.5, y), to: (12.8, y))
+            drawLine(in: context, color: colors.detail, width: 1.2, from: (10.2, y), bend: (11.5, y), to: (12.8, y))
         }
-        drawLine(in: context, color: colors.darkFur, width: 0.8, from: (21, 21), bend: (21, 23), to: (21, 25.5))
+        drawLine(in: context, color: colors.detail, width: 0.8, from: (21, 21), bend: (21, 23), to: (21, 25.5))
     }
 
     private func drawLying(in context: GraphicsContext) {
@@ -76,9 +76,9 @@ struct CatBody: View {
             path.addLine(to: CGPoint(x: 33, y: 25.8))
             path.closeSubpath()
         }
-        context.fill(back, with: .color(colors.fur))
+        context.fill(back, with: .color(colors.main))
         for x in [11, 14.5, 18] {
-            drawLine(in: context, color: colors.darkFur, width: 1.2, from: (x, 15.2), bend: (x, 16.5), to: (x, 18))
+            drawLine(in: context, color: colors.detail, width: 1.2, from: (x, 15.2), bend: (x, 16.5), to: (x, 18))
         }
     }
 
@@ -98,8 +98,8 @@ struct CatBody: View {
         bend: (x: Double, y: Double),
         to end: (x: Double, y: Double)
     ) {
-        drawLine(in: context, color: colors.darkFur, width: 3.6, from: start, bend: bend, to: end)
-        drawLine(in: context, color: colors.fur, width: 2.6, from: start, bend: bend, to: end)
+        drawLine(in: context, color: colors.detail, width: 3.6, from: start, bend: bend, to: end)
+        drawLine(in: context, color: colors.main, width: 2.6, from: start, bend: bend, to: end)
     }
 
     private func drawLeg(in context: GraphicsContext, color: Color, x: Double, step: Double) {

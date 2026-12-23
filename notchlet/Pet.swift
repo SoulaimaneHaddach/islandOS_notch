@@ -4,13 +4,10 @@ import SwiftUI
 @MainActor
 final class Pet {
     let model: PetModel
-    var friends: () -> [Pet] = { [] }
+    weak var friend: Pet?
     var islandWidth: () -> Double = { 0 }
     private let hiddenDepth = 24.0
     private let peekDepth = 2.0
-    private let walkingSpeed: Double
-    private let runningSpeed: Double
-    private let startSide: Double
     private var layout: IslandLayout?
     private var lifeTask: Task<Void, Never>?
 
@@ -18,25 +15,21 @@ final class Pet {
         layout != nil
     }
 
-    init(kind: PetKind, walkingSpeed: Double, runningSpeed: Double, startSide: Double) {
-        model = PetModel(kind: kind)
-        self.walkingSpeed = walkingSpeed
-        self.runningSpeed = runningSpeed
-        self.startSide = startSide
+    init(friend: Friend) {
+        model = PetModel(friend: friend)
     }
 
     func start(in layout: IslandLayout) {
-        model.position = freeSpot(in: layout, side: startSide)
+        let isLeft = model.friend == .first
+        model.position = freeSpot(in: layout, side: isLeft ? -1 : 1)
         self.layout = layout
-        model.isVisible = true
-        model.isFacingLeft = startSide > 0
+        model.isFacingLeft = !isLeft
         startLife(in: layout, isScared: false)
     }
 
     func stop() {
         lifeTask?.cancel()
         model.pose = .sitting
-        model.isVisible = false
         layout = nil
     }
 
@@ -134,27 +127,28 @@ final class Pet {
 
     func travel(to target: Double, pose: PetPose) async {
         guard !Task.isCancelled else { return }
-        let speed = pose == .running ? runningSpeed : walkingSpeed
+        let isRunning = pose == .running
+        let speed = isRunning ? model.kind.runningSpeed : model.kind.walkingSpeed
         let isGoingLeft = target < model.position
         model.mouseDirection = nil
         model.isFacingLeft = isGoingLeft
         model.pose = pose
         if (target < 0) != (model.position < 0) {
-            await passBehindIsland(toLeft: isGoingLeft, speed: speed)
+            await passBehindIsland(toLeft: isGoingLeft, speed: speed, isRunning: isRunning)
         }
         await go(to: target, speed: speed)
         guard !Task.isCancelled else { return }
         model.pose = .sitting
     }
 
-    private func passBehindIsland(toLeft isGoingLeft: Bool, speed: Double) async {
+    private func passBehindIsland(toLeft isGoingLeft: Bool, speed: Double, isRunning: Bool) async {
         let exit: Double = isGoingLeft ? -1 : 1
         let edge = islandWidth() / 2
         await go(to: -exit * (edge - hiddenDepth), speed: speed)
         await go(to: exit * (edge - hiddenDepth), speed: 400)
         await go(to: exit * (edge - peekDepth), speed: speed)
         guard !Task.isCancelled else { return }
-        try? await Task.sleep(for: .seconds(speed == runningSpeed ? 0.3 : 1))
+        try? await Task.sleep(for: .seconds(isRunning ? 0.3 : 1))
     }
 
     private func go(to target: Double, speed: Double) async {
@@ -168,8 +162,8 @@ final class Pet {
 
     private func freeSpot(in layout: IslandLayout, side: Double) -> Double {
         let spots = (0..<12).map { _ in side * spot(in: layout) }
-        let taken = friends().filter { $0 !== self && $0.isActive }.map(\.model.position)
-        let distance = { (spot: Double) in taken.map { abs(spot - $0) }.min() ?? .infinity }
+        guard let friend, friend.isActive else { return spots[0] }
+        let distance = { (spot: Double) in abs(spot - friend.model.position) }
         return spots.first { distance($0) > 40 } ?? spots.max { distance($0) < distance($1) } ?? spots[0]
     }
 
