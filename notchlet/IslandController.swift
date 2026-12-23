@@ -7,6 +7,7 @@ final class IslandController {
     private let panel = IslandPanel()
     private var layout: IslandLayout?
     private var mouseMonitors: [Any] = []
+    private var batteryMonitor: BatteryMonitor?
 
     func start() {
         let hostingView = NSHostingView(rootView: IslandView(model: model))
@@ -15,6 +16,7 @@ final class IslandController {
         panel.contentView = hostingView
         moveToNotch()
         watchMouse()
+        watchBattery()
     }
 
     func moveToNotch() {
@@ -42,6 +44,14 @@ final class IslandController {
             return event
         }
         mouseMonitors = [global, local].compactMap { $0 }
+    }
+
+    private func watchBattery() {
+        let monitor = BatteryMonitor { [weak self] status in
+            self?.model.battery = status
+        }
+        monitor.start()
+        batteryMonitor = monitor
     }
 
     private func updateHover() {

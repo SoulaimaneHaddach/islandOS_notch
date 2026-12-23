@@ -8,4 +8,5 @@ final class IslandModel {
     var collapsedSize = CGSize.zero
     var expandedSize = CGSize.zero
     var notchHeight: CGFloat = 0
+    var battery: BatteryStatus?
 }

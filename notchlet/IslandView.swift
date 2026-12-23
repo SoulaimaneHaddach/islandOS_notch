@@ -32,9 +32,16 @@ struct IslandView: View {
     }
 
     private var content: some View {
-        TimelineView(.everyMinute) { context in
-            Text(context.date, format: .dateTime.hour().minute())
+        HStack {
+            TimelineView(.everyMinute) { context in
+                Text(context.date, format: .dateTime.hour().minute())
+            }
+            Spacer()
+            if let battery = model.battery {
+                Text("\(battery.percent)%")
+            }
         }
+        .padding(.horizontal, 28)
         .font(.headline)
         .foregroundStyle(.white)
         .frame(width: model.expandedSize.width, height: IslandLayout.expandedContentHeight)
