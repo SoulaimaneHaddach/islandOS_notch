@@ -6,7 +6,7 @@ struct SongRow<Trailing: View>: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            CoverTile(size: 34)
+            PlayerIcon(player: song.player, size: 38)
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: song.title)
                     .font(.system(.subheadline, design: .rounded, weight: .semibold))

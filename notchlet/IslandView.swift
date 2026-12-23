@@ -117,7 +117,9 @@ struct IslandView: View {
                     }
                 }
             case .music:
-                CoverTile(size: 20)
+                if let song = model.song {
+                    PlayerIcon(player: song.player, size: 24)
+                }
                 Spacer()
                 SoundWave(isPlaying: true)
             case .collapsed, .newSong, .expanded:
