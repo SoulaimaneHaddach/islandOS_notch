@@ -17,7 +17,7 @@ struct IslandView: View {
         switch model.state {
         case .collapsed: model.collapsedSize
         case .charging, .focus, .focusDone, .eventSoon: model.wideSize
-        case .music: model.musicSize
+        case .cat, .music: model.musicSize
         case .expanded: model.expandedSize
         }
     }
@@ -51,7 +51,7 @@ struct IslandView: View {
     private var motion: Animation {
         if reduceMotion { return .easeInOut(duration: 0.2) }
         switch model.state {
-        case .collapsed, .focus, .eventSoon, .music: return .smooth(duration: 0.35)
+        case .collapsed, .cat, .focus, .eventSoon, .music: return .smooth(duration: 0.35)
         case .charging, .focusDone, .expanded: return .spring(duration: 0.5, bounce: 0.25)
         }
     }
@@ -150,6 +150,10 @@ struct IslandView: View {
                 }
                 Spacer()
                 SoundWave(isPlaying: true, color: model.coverColor ?? .pink)
+            case .cat:
+                CatFace(look: model.catLook)
+                Spacer()
+                CatWords(isAwake: model.catLook != nil)
             case .collapsed, .expanded:
                 EmptyView()
             }
@@ -157,7 +161,7 @@ struct IslandView: View {
         .padding(.horizontal, 12)
         .font(.headline)
         .foregroundStyle(wideColor)
-        .frame(width: model.state == .music ? model.musicSize.width : model.wideSize.width, height: model.notchHeight)
+        .frame(width: [.cat, .music].contains(model.state) ? model.musicSize.width : model.wideSize.width, height: model.notchHeight)
         .id(model.state)
         .transition(reduceMotion ? AnyTransition.opacity : AnyTransition(.blurReplace))
     }

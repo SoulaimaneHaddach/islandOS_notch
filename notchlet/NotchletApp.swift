@@ -6,6 +6,7 @@ struct NotchletApp: App {
 
     var body: some Scene {
         MenuBarExtra("notchlet", systemImage: "capsule.fill") {
+            CatToggle()
             LoginToggle()
             Divider()
             Button("Quit notchlet") {

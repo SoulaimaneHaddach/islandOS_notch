@@ -18,6 +18,7 @@ final class IslandController {
     private var coverTask: Task<Void, Never>?
     private var briefTask: Task<Void, Never>?
     private var focusTask: Task<Void, Never>?
+    private var catTask: Task<Void, Never>?
 
     func start() {
         let hostingView = IslandHostingView(rootView: IslandView(
@@ -42,6 +43,7 @@ final class IslandController {
         watchBattery()
         watchCalendar()
         watchMusic()
+        watchCatSetting()
     }
 
     func moveToNotch() {
@@ -126,6 +128,15 @@ final class IslandController {
         removeFiles(model.files.filter { !FileManager.default.fileExists(atPath: $0.path) })
     }
 
+    private func watchCatSetting() {
+        settle()
+        catTask = Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: UserDefaults.didChangeNotification) {
+                self?.settle()
+            }
+        }
+    }
+
     private func watchBattery() {
         let monitor = BatteryMonitor { [weak self] status in
             self?.updateBattery(status)
@@ -208,7 +219,7 @@ final class IslandController {
     }
 
     private func settle() {
-        if [.collapsed, .focus, .eventSoon, .music].contains(model.state) {
+        if [.collapsed, .cat, .focus, .eventSoon, .music].contains(model.state) {
             setState(restingState)
         }
     }
@@ -286,7 +297,8 @@ final class IslandController {
         if let event = model.nextEvent, event.minutesUntilStart(from: .now) <= minutesBeforeEvent {
             return .eventSoon
         }
-        return model.song?.isPlaying == true ? .music : .collapsed
+        if model.song?.isPlaying == true { return .music }
+        return CatSetting.isOn ? .cat : .collapsed
     }
 
     private func updateHover() {
@@ -296,8 +308,14 @@ final class IslandController {
             removeMissingFiles()
             setState(.expanded)
             HoverFeel.play()
-        } else if model.state == .expanded {
+            return
+        }
+        if model.state == .expanded {
             setState(restingState)
+        }
+        let look = layout.catLook(at: NSEvent.mouseLocation)
+        if model.catLook != look {
+            model.catLook = look
         }
     }
 

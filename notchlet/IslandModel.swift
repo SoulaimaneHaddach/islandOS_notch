@@ -20,6 +20,7 @@ final class IslandModel {
     var coverColor: Color?
     var isMirrorOpen = false
     var isCameraBlocked = false
+    var catLook: Double?
     var files: [URL] = []
     var isDroppingFile = false
 }
