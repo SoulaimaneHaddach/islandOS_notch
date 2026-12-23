@@ -38,7 +38,6 @@ final class IslandController {
         layout = newLayout
         model.collapsedSize = newLayout.collapsedSize
         model.wideSize = newLayout.wideSize
-        model.messageSize = newLayout.messageSize
         model.expandedSize = newLayout.expandedSize
         model.notchHeight = newLayout.notchSize.height
         panel.setFrame(newLayout.windowFrame, display: true)
@@ -109,12 +108,6 @@ final class IslandController {
         model.focus = nil
         NSSound(named: "Glass")?.play()
         showBriefly(.focusDone, seconds: 5)
-    }
-
-    func show(_ message: IslandMessage) {
-        model.message = message
-        NSSound(named: message.isSuccess ? "Glass" : "Basso")?.play()
-        showBriefly(.message, seconds: 5)
     }
 
     private func showBriefly(_ state: IslandState, seconds: Int) {
