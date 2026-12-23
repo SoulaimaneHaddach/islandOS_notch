@@ -34,11 +34,43 @@ final class Pet {
         layout = nil
     }
 
+    func beginPlay() {
+        lifeTask?.cancel()
+        model.pose = .sitting
+        model.mouseDirection = nil
+    }
+
+    func endPlay() {
+        guard let layout else { return }
+        startLife(in: layout, isScared: false)
+    }
+
+    func face(_ position: Double) {
+        model.isFacingLeft = position < model.position
+    }
+
+    func hop() async {
+        withAnimation(.easeOut(duration: 0.12)) {
+            model.jumpHeight = 4
+        }
+        try? await Task.sleep(for: .seconds(0.12))
+        withAnimation(.easeIn(duration: 0.12)) {
+            model.jumpHeight = 0
+        }
+        try? await Task.sleep(for: .seconds(0.12))
+    }
+
+    func isTouched(by mouse: CGPoint) -> Bool {
+        guard let layout else { return false }
+        let across = mouse.x - layout.notchCenterX - model.position
+        return abs(across) < 22 && layout.screenFrame.maxY - mouse.y < layout.notchSize.height
+    }
+
     func mouseMoved(to mouse: CGPoint) {
         guard let layout, !model.pose.isMoving else { return }
         let across = mouse.x - layout.notchCenterX - model.position
         let below = layout.screenFrame.maxY - mouse.y
-        if abs(across) < 22, below < layout.notchSize.height {
+        if isTouched(by: mouse) {
             startLife(in: layout, isScared: true)
             return
         }
@@ -91,11 +123,17 @@ final class Pet {
         let changesSide = pose == .running || Double.random(in: 0..<1) < 0.35
         let isGoingLeft = (model.position < 0) != changesSide
         let target = freeSpot(in: layout, side: isGoingLeft ? -1 : 1)
+        await travel(to: target, pose: pose)
+    }
+
+    func travel(to target: Double, pose: PetPose) async {
+        guard !Task.isCancelled else { return }
         let speed = pose == .running ? runningSpeed : walkingSpeed
+        let isGoingLeft = target < model.position
         model.mouseDirection = nil
-        model.isFacingLeft = target < model.position
+        model.isFacingLeft = isGoingLeft
         model.pose = pose
-        if changesSide {
+        if (target < 0) != (model.position < 0) {
             await passBehindIsland(toLeft: isGoingLeft, speed: speed)
         }
         await go(to: target, speed: speed)

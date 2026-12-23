@@ -13,6 +13,7 @@ final class PetModel {
     var pose = PetPose.sitting
     var mouseDirection: Double?
     var isFacingLeft = false
+    var jumpHeight = 0.0
 
     init(kind: PetKind) {
         self.kind = kind
