@@ -2,6 +2,7 @@ import Foundation
 
 struct IslandLayout {
     static let extraWidthPerSide: CGFloat = 12
+    static let chargingWidthPerSide: CGFloat = 76
     static let expandedWidth: CGFloat = 380
     static let expandedContentHeight: CGFloat = 90
 
@@ -13,9 +14,13 @@ struct IslandLayout {
         CGSize(width: notchSize.width + Self.extraWidthPerSide * 2, height: notchSize.height)
     }
 
+    var chargingSize: CGSize {
+        CGSize(width: notchSize.width + Self.chargingWidthPerSide * 2, height: notchSize.height)
+    }
+
     var expandedSize: CGSize {
         CGSize(
-            width: max(Self.expandedWidth, collapsedSize.width),
+            width: max(Self.expandedWidth, chargingSize.width),
             height: notchSize.height + Self.expandedContentHeight
         )
     }
@@ -24,10 +29,18 @@ struct IslandLayout {
         frame(for: expandedSize)
     }
 
-    func isMouseOnIsland(_ mouse: CGPoint, isExpanded: Bool) -> Bool {
-        var area = frame(for: isExpanded ? expandedSize : collapsedSize)
+    func isMouseOnIsland(_ mouse: CGPoint, state: IslandState) -> Bool {
+        var area = frame(for: size(for: state))
         area.size.height += 10
         return area.contains(mouse)
+    }
+
+    private func size(for state: IslandState) -> CGSize {
+        switch state {
+        case .collapsed: collapsedSize
+        case .charging: chargingSize
+        case .expanded: expandedSize
+        }
     }
 
     private func frame(for size: CGSize) -> CGRect {

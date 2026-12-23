@@ -5,11 +5,15 @@ struct IslandView: View {
     let name = "soulaimane"
 
     private var size: CGSize {
-        model.isExpanded ? model.expandedSize : model.collapsedSize
+        switch model.state {
+        case .collapsed: model.collapsedSize
+        case .charging: model.chargingSize
+        case .expanded: model.expandedSize
+        }
     }
 
     private var cornerRadius: CGFloat {
-        model.isExpanded ? 28 : 10
+        model.state == .expanded ? 28 : 10
     }
 
     private var shape: UnevenRoundedRectangle {
@@ -23,15 +27,16 @@ struct IslandView: View {
     var body: some View {
         shape
             .fill(.black)
-            .overlay(alignment: .top) { content }
+            .overlay(alignment: .top) { expandedContent }
+            .overlay(alignment: .top) { chargingContent }
             .clipShape(shape)
             .frame(width: size.width, height: size.height)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .ignoresSafeArea()
-            .animation(.smooth(duration: 0.35), value: model.isExpanded)
+            .animation(.smooth(duration: 0.35), value: model.state)
     }
 
-    private var content: some View {
+    private var expandedContent: some View {
         HStack {
             TimelineView(.everyMinute) { context in
                 Text(context.date, format: .dateTime.hour().minute())
@@ -46,6 +51,22 @@ struct IslandView: View {
         .foregroundStyle(.white)
         .frame(width: model.expandedSize.width, height: IslandLayout.expandedContentHeight)
         .padding(.top, model.notchHeight)
-        .opacity(model.isExpanded ? 1 : 0)
+        .opacity(model.state == .expanded ? 1 : 0)
+    }
+
+    private var chargingContent: some View {
+        HStack {
+            Image(systemName: "bolt.fill")
+                .symbolEffect(.bounce, value: model.state)
+            Spacer()
+            if let battery = model.battery {
+                Text("\(battery.percent)%")
+            }
+        }
+        .padding(.horizontal, 20)
+        .font(.headline)
+        .foregroundStyle(.green)
+        .frame(width: model.chargingSize.width, height: model.notchHeight)
+        .opacity(model.state == .charging ? 1 : 0)
     }
 }

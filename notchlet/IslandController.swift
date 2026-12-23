@@ -8,6 +8,7 @@ final class IslandController {
     private var layout: IslandLayout?
     private var mouseMonitors: [Any] = []
     private var batteryMonitor: BatteryMonitor?
+    private var chargingTask: Task<Void, Never>?
 
     func start() {
         let hostingView = NSHostingView(rootView: IslandView(model: model))
@@ -28,6 +29,7 @@ final class IslandController {
         let newLayout = IslandLayout(screen: screen)
         layout = newLayout
         model.collapsedSize = newLayout.collapsedSize
+        model.chargingSize = newLayout.chargingSize
         model.expandedSize = newLayout.expandedSize
         model.notchHeight = newLayout.notchSize.height
         panel.setFrame(newLayout.windowFrame, display: true)
@@ -48,17 +50,43 @@ final class IslandController {
 
     private func watchBattery() {
         let monitor = BatteryMonitor { [weak self] status in
-            self?.model.battery = status
+            self?.updateBattery(status)
         }
         monitor.start()
         batteryMonitor = monitor
     }
 
+    private func updateBattery(_ status: BatteryStatus?) {
+        let wasUnplugged = model.battery?.isPluggedIn == false
+        model.battery = status
+        if wasUnplugged, status?.isPluggedIn == true {
+            showCharging()
+        }
+    }
+
+    private func showCharging() {
+        guard model.state == .collapsed else { return }
+        setState(.charging)
+        chargingTask?.cancel()
+        chargingTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled, self?.model.state == .charging else { return }
+            self?.setState(.collapsed)
+        }
+    }
+
     private func updateHover() {
         guard let layout else { return }
-        let shouldExpand = layout.isMouseOnIsland(NSEvent.mouseLocation, isExpanded: model.isExpanded)
-        guard shouldExpand != model.isExpanded else { return }
-        model.isExpanded = shouldExpand
-        panel.ignoresMouseEvents = !shouldExpand
+        if layout.isMouseOnIsland(NSEvent.mouseLocation, state: model.state) {
+            setState(.expanded)
+        } else if model.state == .expanded {
+            setState(.collapsed)
+        }
+    }
+
+    private func setState(_ state: IslandState) {
+        guard state != model.state else { return }
+        model.state = state
+        panel.ignoresMouseEvents = state != .expanded
     }
 }
