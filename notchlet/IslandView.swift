@@ -7,6 +7,8 @@ struct IslandView: View {
     let stopFocus: () -> Void
     let toggleAwake: () -> Void
     let sendMusicCommand: (MusicCommand) -> Void
+    let moveFileDrag: () -> Void
+    let removeFiles: ([URL]) -> Void
 
     private var size: CGSize {
         switch model.state {
@@ -51,13 +53,24 @@ struct IslandView: View {
     }
 
     private var expandedContent: some View {
-        HStack(spacing: 20) {
-            if let song = model.song {
-                SongPanel(song: song, cover: model.cover, send: sendMusicCommand)
-                divider(height: 74)
+        VStack(spacing: 12) {
+            HStack(spacing: 20) {
+                if let song = model.song {
+                    SongPanel(song: song, cover: model.cover, send: sendMusicCommand)
+                    divider(height: 74)
+                }
+                tools
+                    .frame(width: model.song == nil ? nil : IslandLayout.toolsWidth)
             }
-            tools
-                .frame(width: model.song == nil ? nil : IslandLayout.toolsWidth)
+            if model.isDroppingFile || !model.files.isEmpty {
+                FileShelf(
+                    files: model.files,
+                    isDropping: model.isDroppingFile,
+                    onDragMove: moveFileDrag,
+                    remove: { removeFiles([$0]) },
+                    clear: { removeFiles(model.files) }
+                )
+            }
         }
         .padding(.horizontal, 24)
         .foregroundStyle(.white)

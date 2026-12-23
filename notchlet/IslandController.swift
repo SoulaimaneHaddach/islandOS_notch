@@ -12,6 +12,7 @@ final class IslandController {
     private var batteryMonitor: BatteryMonitor?
     private var calendarMonitor: CalendarMonitor?
     private var musicMonitor: MusicMonitor?
+    private var fileDragMonitor: FileDragMonitor?
     private var coverSong: Song?
     private var coverTask: Task<Void, Never>?
     private var briefTask: Task<Void, Never>?
@@ -23,13 +24,18 @@ final class IslandController {
             startFocus: { [weak self] minutes in self?.startFocus(minutes: minutes) },
             stopFocus: { [weak self] in self?.stopFocus() },
             toggleAwake: { [weak self] in self?.toggleAwake() },
-            sendMusicCommand: { [weak self] command in self?.sendMusicCommand(command) }
+            sendMusicCommand: { [weak self] command in self?.sendMusicCommand(command) },
+            moveFileDrag: { [weak self] in self?.updateHover() },
+            removeFiles: { [weak self] files in self?.removeFiles(files) }
         ))
         hostingView.sizingOptions = []
         hostingView.safeAreaRegions = []
-        panel.contentView = hostingView
+        panel.contentView = FileDropView(content: hostingView) { [weak self] files in
+            self?.addFiles(files)
+        }
         moveToNotch()
         watchMouse()
+        watchFileDrags()
         watchBattery()
         watchCalendar()
         watchMusic()
@@ -41,15 +47,13 @@ final class IslandController {
             panel.orderOut(nil)
             return
         }
-        var newLayout = IslandLayout(screen: screen)
-        newLayout.showsSong = model.song != nil
-        newLayout.showsEvent = model.nextEvent != nil
+        let newLayout = IslandLayout(screen: screen)
         layout = newLayout
         model.collapsedSize = newLayout.collapsedSize
         model.wideSize = newLayout.wideSize
         model.musicSize = newLayout.musicSize
-        model.expandedSize = newLayout.expandedSize
         model.notchHeight = newLayout.notchSize.height
+        updateExpandedSize()
         panel.setFrame(newLayout.windowFrame, display: true)
         panel.orderFrontRegardless()
         updateHover()
@@ -64,6 +68,58 @@ final class IslandController {
             return event
         }
         mouseMonitors = [global, local].compactMap { $0 }
+    }
+
+    private func watchFileDrags() {
+        let monitor = FileDragMonitor(
+            onMove: { [weak self] in self?.updateFileDrag() },
+            onEnd: { [weak self] in self?.endFileDrag() }
+        )
+        monitor.start()
+        fileDragMonitor = monitor
+    }
+
+    private func updateExpandedSize() {
+        layout?.showsSong = model.song != nil
+        layout?.showsEvent = model.nextEvent != nil
+        layout?.showsShelf = model.isDroppingFile || !model.files.isEmpty
+        model.expandedSize = layout?.expandedSize ?? .zero
+    }
+
+    private func updateFileDrag() {
+        guard let layout else { return }
+        let isOnIsland = layout.isMouseOnIsland(NSEvent.mouseLocation, state: model.state)
+        if isOnIsland != model.isDroppingFile {
+            model.isDroppingFile = isOnIsland
+            updateExpandedSize()
+        }
+        if isOnIsland {
+            setState(.expanded)
+        } else if model.state == .expanded {
+            setState(restingState)
+        }
+    }
+
+    private func endFileDrag() {
+        model.isDroppingFile = false
+        updateExpandedSize()
+        updateHover()
+    }
+
+    private func addFiles(_ files: [URL]) {
+        for file in files where !model.files.contains(file) {
+            model.files.append(file)
+        }
+        endFileDrag()
+    }
+
+    private func removeFiles(_ files: [URL]) {
+        model.files.removeAll { files.contains($0) }
+        updateExpandedSize()
+    }
+
+    private func removeMissingFiles() {
+        removeFiles(model.files.filter { !FileManager.default.fileExists(atPath: $0.path) })
     }
 
     private func watchBattery() {
@@ -102,8 +158,7 @@ final class IslandController {
             song?.startPosition = startPosition(of: newSong)
         }
         model.song = song
-        layout?.showsSong = song != nil
-        model.expandedSize = layout?.expandedSize ?? .zero
+        updateExpandedSize()
         loadCover(for: song)
         settle()
     }
@@ -139,8 +194,7 @@ final class IslandController {
 
     private func updateNextEvent(_ event: CalendarEvent?) {
         model.nextEvent = event
-        layout?.showsEvent = event != nil
-        model.expandedSize = layout?.expandedSize ?? .zero
+        updateExpandedSize()
         settle()
     }
 
@@ -208,6 +262,7 @@ final class IslandController {
         guard let layout else { return }
         if layout.isMouseOnIsland(NSEvent.mouseLocation, state: model.state) {
             guard model.state != .expanded else { return }
+            removeMissingFiles()
             setState(.expanded)
             HoverFeel.play()
         } else if model.state == .expanded {

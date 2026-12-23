@@ -16,4 +16,6 @@ final class IslandModel {
     var nextEvent: CalendarEvent?
     var song: Song?
     var cover: NSImage?
+    var files: [URL] = []
+    var isDroppingFile = false
 }
