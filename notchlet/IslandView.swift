@@ -18,7 +18,6 @@ struct IslandView: View {
     let joinMeeting: () -> Void
     let showPage: (IslandPage) -> Void
     let copyAgain: (CopiedText) -> Void
-    let clearCopied: () -> Void
 
     private var size: CGSize {
         switch model.state {
@@ -98,7 +97,7 @@ struct IslandView: View {
         case .home:
             home
         case .copied:
-            CopiedPage(copied: model.copied, isBlocked: model.isCopyBlocked, copy: copyAgain, clear: clearCopied)
+            CopiedPage(copied: model.copied, isBlocked: model.isCopyBlocked, copy: copyAgain)
         }
     }
 

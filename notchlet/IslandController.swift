@@ -48,8 +48,7 @@ final class IslandController {
             openSettings: openSettings,
             joinMeeting: { [weak self] in self?.joinMeeting() },
             showPage: { [weak self] page in self?.showPage(page) },
-            copyAgain: { [weak self] copied in self?.copyMonitor?.copy(copied.text) },
-            clearCopied: { [weak self] in self?.model.copied = [] }
+            copyAgain: { [weak self] copied in self?.copyMonitor?.copy(copied.text) }
         ))
         hostingView.sizingOptions = []
         hostingView.safeAreaRegions = []
