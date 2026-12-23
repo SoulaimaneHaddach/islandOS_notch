@@ -1,7 +1,7 @@
 import Foundation
 
 struct IslandLayout {
-    static let extraWidthPerSide: CGFloat = 12
+    static let extraWidthPerSide: CGFloat = 0
     static let wideWidthPerSide: CGFloat = 76
     static let expandedWidth: CGFloat = 380
     static let springMargin: CGFloat = 16
