@@ -230,6 +230,9 @@ final class IslandController {
             let cover = await MusicRemote.cover(from: song.player)
             guard !Task.isCancelled else { return }
             self?.showCover(cover)
+            if cover == nil {
+                self?.coverSong = nil
+            }
         }
     }
 

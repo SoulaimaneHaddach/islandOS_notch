@@ -9,6 +9,7 @@ enum MusicCommand: String {
 @MainActor
 enum MusicRemote {
     private static let session = URLSession(configuration: .ephemeral)
+    private static var scripts: [String: NSAppleScript] = [:]
 
     static func send(_ command: MusicCommand, to player: MusicPlayer) {
         run(command.rawValue, in: player)
@@ -58,7 +59,13 @@ enum MusicRemote {
     private static func run(_ command: String, in player: MusicPlayer) -> NSAppleEventDescriptor? {
         let isRunning = !NSRunningApplication.runningApplications(withBundleIdentifier: player.bundleID).isEmpty
         guard isRunning else { return nil }
-        let script = NSAppleScript(source: "tell application id \"\(player.bundleID)\" to \(command)")
+        let source = """
+        with timeout of 5 seconds
+            tell application id "\(player.bundleID)" to \(command)
+        end timeout
+        """
+        let script = scripts[source] ?? NSAppleScript(source: source)
+        scripts[source] = script
         var error: NSDictionary?
         let result = script?.executeAndReturnError(&error)
         if let error {
