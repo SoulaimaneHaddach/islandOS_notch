@@ -53,7 +53,8 @@ Built with Swift, SwiftUI and AppKit, with no third-party libraries.
 
 ## Privacy
 
-notchlet collects no data. It runs in the macOS App Sandbox without network permission, so it can't connect to the internet.
+notchlet collects no data and runs in the macOS App Sandbox.
 
+- **Internet:** used only to download the album cover of the song playing in Spotify, from Spotify's image server. Covers are not saved.
 - **Calendar:** used only to show your next event. It is never changed, saved or sent anywhere.
 - **Mouse position:** used only to know when to open the island.

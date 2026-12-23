@@ -8,14 +8,31 @@ enum MusicCommand: String {
 
 @MainActor
 enum MusicRemote {
+    private static let session = URLSession(configuration: .ephemeral)
+
     static func send(_ command: MusicCommand, to player: MusicPlayer) {
+        run(command.rawValue, in: player)
+    }
+
+    static func cover(from player: MusicPlayer) async -> NSImage? {
+        guard let link = run("artwork url of current track", in: player),
+              let url = URL(string: link),
+              player.canLoadCover(from: url),
+              let (data, _) = try? await session.data(from: url) else { return nil }
+        return NSImage(data: data)
+    }
+
+    @discardableResult
+    private static func run(_ command: String, in player: MusicPlayer) -> String? {
         let isRunning = !NSRunningApplication.runningApplications(withBundleIdentifier: player.bundleID).isEmpty
-        guard isRunning else { return }
-        let script = NSAppleScript(source: "tell application id \"\(player.bundleID)\" to \(command.rawValue)")
+        guard isRunning else { return nil }
+        let script = NSAppleScript(source: "tell application id \"\(player.bundleID)\" to \(command)")
         var error: NSDictionary?
-        script?.executeAndReturnError(&error)
+        let result = script?.executeAndReturnError(&error)
         if let error {
             print("Music control failed:", error)
+            return nil
         }
+        return result?.stringValue
     }
 }

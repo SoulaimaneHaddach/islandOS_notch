@@ -55,7 +55,7 @@ struct IslandView: View {
     private var expandedContent: some View {
         VStack(spacing: 12) {
             if let song = model.song {
-                SongRow(song: song) {
+                SongRow(song: song, cover: model.cover) {
                     MusicControls(isPlaying: song.isPlaying, send: sendMusicCommand)
                 }
             }
@@ -74,7 +74,7 @@ struct IslandView: View {
     private var songContent: some View {
         ZStack {
             if let song = model.song {
-                SongRow(song: song) {
+                SongRow(song: song, cover: model.cover) {
                     SoundWave(isPlaying: song.isPlaying)
                         .font(.title3)
                 }
@@ -118,7 +118,7 @@ struct IslandView: View {
                 }
             case .music:
                 if let song = model.song {
-                    PlayerIcon(player: song.player, size: 24)
+                    SongCover(cover: model.cover, player: song.player, size: 22)
                 }
                 Spacer()
                 SoundWave(isPlaying: true)

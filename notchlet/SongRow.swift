@@ -2,11 +2,12 @@ import SwiftUI
 
 struct SongRow<Trailing: View>: View {
     let song: Song
+    let cover: NSImage?
     @ViewBuilder let trailing: Trailing
 
     var body: some View {
         HStack(spacing: 10) {
-            PlayerIcon(player: song.player, size: 38)
+            SongCover(cover: cover, player: song.player, size: 38)
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: song.title)
                     .font(.system(.subheadline, design: .rounded, weight: .semibold))

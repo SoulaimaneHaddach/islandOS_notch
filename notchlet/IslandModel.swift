@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import Observation
 
 @MainActor
@@ -16,4 +16,5 @@ final class IslandModel {
     var hasCalendarAccess = false
     var nextEvent: CalendarEvent?
     var song: Song?
+    var cover: NSImage?
 }

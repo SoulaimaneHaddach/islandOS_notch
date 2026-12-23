@@ -29,6 +29,13 @@ enum MusicPlayer: CaseIterable {
         }
     }
 
+    func canLoadCover(from url: URL) -> Bool {
+        guard url.scheme == "https", let host = url.host() else { return false }
+        switch self {
+        case .spotify: return host.hasSuffix(".scdn.co") || host.hasSuffix(".spotifycdn.com")
+        }
+    }
+
     var changeNotification: Notification.Name {
         switch self {
         case .spotify: Notification.Name("com.spotify.client.PlaybackStateChanged")

@@ -12,6 +12,8 @@ final class IslandController {
     private var calendarMonitor: CalendarMonitor?
     private var musicMonitor: MusicMonitor?
     private var lastShownSong: Song?
+    private var coverSong: Song?
+    private var coverTask: Task<Void, Never>?
     private var briefTask: Task<Void, Never>?
     private var focusTask: Task<Void, Never>?
 
@@ -92,11 +94,30 @@ final class IslandController {
         model.song = song
         layout?.showsSong = song != nil
         model.expandedSize = layout?.expandedSize ?? .zero
+        loadCover(for: song)
         if let song, song.isPlaying, !song.isSameTrack(as: lastShownSong) {
             lastShownSong = song
             showBriefly(.newSong, seconds: 4)
         } else {
             settle()
+        }
+    }
+
+    private func loadCover(for song: Song?) {
+        guard let song else {
+            coverTask?.cancel()
+            coverSong = nil
+            model.cover = nil
+            return
+        }
+        guard !song.isSameTrack(as: coverSong) else { return }
+        coverSong = song
+        model.cover = nil
+        coverTask?.cancel()
+        coverTask = Task { [weak self] in
+            let cover = await MusicRemote.cover(from: song.player)
+            guard !Task.isCancelled else { return }
+            self?.model.cover = cover
         }
     }
 
