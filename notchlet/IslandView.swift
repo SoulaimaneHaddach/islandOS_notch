@@ -47,6 +47,7 @@ struct IslandView: View {
                 Spacer()
                 if let battery = model.battery {
                     Text("\(battery.percent)%")
+                        .foregroundStyle(battery.percent <= 20 ? .red : .white)
                 }
             }
             FocusControls(session: model.focus, start: startFocus, stop: stopFocus)
