@@ -16,7 +16,7 @@ notchlet turns the notch into a small live space for music, a focus timer, files
 
 - **Music** from Spotify and Apple Music, with the album cover, a progress bar, and play, pause and skip buttons. The colors follow the album cover.
 - **Focus timer** with the countdown next to the notch. The default times are 15, 25 and 50 minutes, and you can change them.
-- **Next calendar event**, with a countdown in the 10 minutes before it starts.
+- **Next calendar event**, with a countdown in the 10 minutes before it starts and a Join button for Zoom, Google Meet, Teams, Webex and FaceTime links.
 - **File shelf:** drag files onto the notch, then drag them out into another app. Your original files stay where they are.
 - **Mirror** to check your camera before a call.
 - **Keep awake** button that stops the Mac from going to sleep.
@@ -68,7 +68,7 @@ notchlet collects no data and runs in the macOS App Sandbox.
 
 - **Internet:** used only to download the album cover of the song playing in Spotify, from Spotify's image servers. Covers are not saved.
 - **Camera:** on only while the mirror is open. Nothing is recorded, saved or sent.
-- **Calendar:** never changed, saved or sent anywhere.
+- **Calendar:** never changed, saved or sent anywhere. A meeting link opens only when you click Join.
 - **Files:** the shelf only remembers where your files are, and forgets them when you quit.
 - **Mouse position:** used only to open the island and to let your friends see your mouse. It is not saved.
 
