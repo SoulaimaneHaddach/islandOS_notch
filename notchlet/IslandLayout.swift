@@ -4,7 +4,7 @@ struct IslandLayout {
     static let extraWidthPerSide: CGFloat = 12
     static let wideWidthPerSide: CGFloat = 76
     static let expandedWidth: CGFloat = 380
-    static let expandedContentHeight: CGFloat = 90
+    static let expandedContentHeight: CGFloat = 128
 
     let screenFrame: CGRect
     let notchSize: CGSize

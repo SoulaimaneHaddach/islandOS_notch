@@ -8,7 +8,7 @@ final class IslandController {
     private var layout: IslandLayout?
     private var mouseMonitors: [Any] = []
     private var batteryMonitor: BatteryMonitor?
-    private let calendarMonitor = CalendarMonitor()
+    private var calendarMonitor: CalendarMonitor?
     private var briefTask: Task<Void, Never>?
     private var focusTask: Task<Void, Never>?
 
@@ -24,7 +24,7 @@ final class IslandController {
         moveToNotch()
         watchMouse()
         watchBattery()
-        calendarMonitor.start()
+        watchCalendar()
     }
 
     func moveToNotch() {
@@ -61,6 +61,15 @@ final class IslandController {
         }
         monitor.start()
         batteryMonitor = monitor
+    }
+
+    private func watchCalendar() {
+        let monitor = CalendarMonitor { [weak self] event in
+            self?.model.hasCalendarAccess = true
+            self?.model.nextEvent = event
+        }
+        monitor.start()
+        calendarMonitor = monitor
     }
 
     private func updateBattery(_ status: BatteryStatus?) {

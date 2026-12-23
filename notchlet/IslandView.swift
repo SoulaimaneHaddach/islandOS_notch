@@ -51,6 +51,9 @@ struct IslandView: View {
                 }
             }
             FocusControls(session: model.focus, start: startFocus, stop: stopFocus)
+            if model.hasCalendarAccess {
+                EventRow(event: model.nextEvent)
+            }
         }
         .padding(.horizontal, 28)
         .font(.headline)

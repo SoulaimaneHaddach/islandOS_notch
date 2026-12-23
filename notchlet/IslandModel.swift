@@ -11,4 +11,6 @@ final class IslandModel {
     var notchHeight: CGFloat = 0
     var battery: BatteryStatus?
     var focus: FocusSession?
+    var hasCalendarAccess = false
+    var nextEvent: CalendarEvent?
 }
