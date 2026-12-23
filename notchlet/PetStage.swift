@@ -28,11 +28,8 @@ struct PetView: View {
         PetBody(kind: model.kind, pose: model.pose, look: model.mouseDirection.map { $0 * side }, color: model.color)
             .scaleEffect(x: side)
             .overlay(alignment: .top) {
-                if model.pose == .sleeping {
-                    SleepLetters()
-                        .offset(x: 13 * side)
-                        .transition(.opacity)
-                }
+                PetBubble(pose: model.pose)
+                    .offset(x: (model.pose == .sleeping ? 13 : 17) * side)
             }
             .animation(.easeInOut(duration: 0.25), value: model.pose)
             .offset(x: model.position, y: -model.jumpHeight)

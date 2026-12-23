@@ -4,6 +4,9 @@ enum PetPose {
     case running
     case sleeping
     case busy
+    case dancing
+    case focusing
+    case tired
 
     var isMoving: Bool {
         self == .walking || self == .running

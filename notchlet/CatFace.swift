@@ -1,8 +1,16 @@
 import SwiftUI
 
+enum CatFaceStyle {
+    case plain
+    case headphones
+    case glasses
+    case tired
+}
+
 struct CatFace: View {
     let look: Double?
     let colors: PetColors
+    var style = CatFaceStyle.plain
 
     private let earPink = Color(red: 1, green: 0.62, blue: 0.69)
     private let nosePink = Color(red: 1, green: 0.44, blue: 0.54)
@@ -22,10 +30,35 @@ struct CatFace: View {
                 } else {
                     context.stroke(closedEye(x: eye), with: .color(colors.closedEyes), style: StrokeStyle(lineWidth: 1.2, lineCap: .round))
                 }
+                if style == .tired {
+                    context.fill(Path(CGRect(x: eye - 2.8, y: 8.6, width: 5.6, height: 3)), with: .color(colors.main))
+                    context.stroke(eyelid(x: eye), with: .color(colors.closedEyes), style: StrokeStyle(lineWidth: 1, lineCap: .round))
+                }
+                if style == .glasses {
+                    context.stroke(oval(x: eye, y: 11.5, width: 7, height: 7), with: .color(colors.closedEyes), lineWidth: 1.1)
+                }
+            }
+            if style == .glasses {
+                context.stroke(line(from: (11.2, 11), to: (12.8, 11)), with: .color(colors.closedEyes), lineWidth: 1.1)
+            }
+            if style == .headphones {
+                drawHeadphones(in: context)
             }
         }
         .frame(width: 24, height: 20)
         .accessibilityHidden(true)
+    }
+
+    private func drawHeadphones(in context: GraphicsContext) {
+        let band = Path { path in
+            path.move(to: CGPoint(x: 2.2, y: 10))
+            path.addCurve(to: CGPoint(x: 21.8, y: 10), control1: CGPoint(x: 1.6, y: 0.4), control2: CGPoint(x: 22.4, y: 0.4))
+        }
+        context.stroke(band, with: .color(colors.closedEyes), lineWidth: 1.6)
+        for x in [0.4, 19.8] {
+            let cup = CGRect(x: x, y: 8.6, width: 3.8, height: 6.4)
+            context.fill(Path(roundedRect: cup, cornerRadius: 1.7), with: .color(colors.closedEyes))
+        }
     }
 
     private func triangle(_ first: (Double, Double), _ second: (Double, Double), _ third: (Double, Double)) -> Path {
@@ -39,6 +72,17 @@ struct CatFace: View {
 
     private func oval(x: Double, y: Double, width: Double, height: Double) -> Path {
         Path(ellipseIn: CGRect(x: x - width / 2, y: y - height / 2, width: width, height: height))
+    }
+
+    private func eyelid(x: Double) -> Path {
+        line(from: (x - 2.2, 11.6), to: (x + 2.2, 11.6))
+    }
+
+    private func line(from start: (Double, Double), to end: (Double, Double)) -> Path {
+        Path { path in
+            path.move(to: CGPoint(x: start.0, y: start.1))
+            path.addLine(to: CGPoint(x: end.0, y: end.1))
+        }
     }
 
     private func closedEye(x: Double) -> Path {

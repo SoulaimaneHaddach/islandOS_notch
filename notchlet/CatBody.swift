@@ -14,9 +14,18 @@ struct CatBody: View {
                     Canvas { context, _ in drawWalking(in: context, step: step) }
                 }
                 face(x: 20.5, y: 2.5, look: 0.6)
-            case .sitting:
+            case .sitting, .focusing, .tired:
                 Canvas { context, _ in drawSitting(in: context) }
-                face(x: 10.5, y: -0.5, look: look)
+                face(x: 10.5, y: -0.5, look: look, style: sittingStyle)
+            case .dancing:
+                TimelineView(.animation(minimumInterval: pose.frameTime)) { context in
+                    let beat = sin(context.date.timeIntervalSinceReferenceDate * 7)
+                    ZStack(alignment: .topLeading) {
+                        Canvas { context, _ in drawSitting(in: context) }
+                        face(x: 10.5, y: -0.5 + abs(beat) * 1.4, look: nil, style: .headphones)
+                    }
+                    .rotationEffect(.degrees(beat * 6), anchor: .bottom)
+                }
             case .sleeping:
                 Canvas { context, _ in drawLying(in: context) }
                 face(x: 18.5, y: 11.2, look: nil)
@@ -34,8 +43,16 @@ struct CatBody: View {
         .accessibilityHidden(true)
     }
 
-    private func face(x: Double, y: Double, look: Double?) -> some View {
-        CatFace(look: look, colors: colors)
+    private var sittingStyle: CatFaceStyle {
+        switch pose {
+        case .focusing: .glasses
+        case .tired: .tired
+        default: .plain
+        }
+    }
+
+    private func face(x: Double, y: Double, look: Double?, style: CatFaceStyle = .plain) -> some View {
+        CatFace(look: look, colors: colors, style: style)
             .scaleEffect(0.72, anchor: .topLeading)
             .offset(x: x, y: y)
     }
