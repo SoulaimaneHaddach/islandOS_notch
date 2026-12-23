@@ -62,12 +62,6 @@ struct IslandLayout {
         return area.contains(mouse)
     }
 
-    func catLook(at mouse: CGPoint) -> Double? {
-        let distance = CGSize(width: mouse.x - notchCenterX, height: screenFrame.maxY - mouse.y)
-        guard abs(distance.width) < 260, distance.height < 160 else { return nil }
-        return (distance.width / 260 * 4).rounded() / 4
-    }
-
     private func frame(for size: CGSize) -> CGRect {
         CGRect(
             x: notchCenterX - size.width / 2,
