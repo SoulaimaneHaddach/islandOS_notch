@@ -3,6 +3,8 @@ import SwiftUI
 
 struct IslandView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(Setting.mirror.rawValue) private var showsMirrorButton = true
+    @AppStorage(Setting.keepAwake.rawValue) private var showsAwakeButton = true
     let model: IslandModel
     let cameraSession: AVCaptureSession
     let startFocus: (Int) -> Void
@@ -94,9 +96,15 @@ struct IslandView: View {
         VStack(spacing: 12) {
             HStack(spacing: 10) {
                 FocusControls(session: model.focus, start: startFocus, stop: stopFocus)
-                divider(height: 20)
-                MirrorButton(isOpen: model.isMirrorOpen, toggle: toggleMirror)
-                AwakeButton(isAwake: model.isAwake, toggle: toggleAwake)
+                if showsMirrorButton || showsAwakeButton {
+                    divider(height: 20)
+                }
+                if showsMirrorButton {
+                    MirrorButton(isOpen: model.isMirrorOpen, toggle: toggleMirror)
+                }
+                if showsAwakeButton {
+                    AwakeButton(isAwake: model.isAwake, toggle: toggleAwake)
+                }
             }
             if let event = model.nextEvent {
                 EventRow(event: event)

@@ -51,7 +51,7 @@ final class PetsController {
     }
 
     private func update() {
-        guard let layout, PetSetting.isOn else {
+        guard let layout, Setting.pets.isOn else {
             hide()
             return
         }

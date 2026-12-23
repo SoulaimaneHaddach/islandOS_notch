@@ -5,6 +5,7 @@ enum HoverFeel {
     static let pauseInMilliseconds = 80
 
     static func play() {
+        guard Setting.hoverFeel.isOn else { return }
         NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
         pauseCursor()
     }

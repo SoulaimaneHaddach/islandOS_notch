@@ -18,6 +18,9 @@ final class IslandController {
     private var coverTask: Task<Void, Never>?
     private var briefTask: Task<Void, Never>?
     private var focusTask: Task<Void, Never>?
+    private var settingsTask: Task<Void, Never>?
+    private var latestEvent: CalendarEvent?
+    private var isMusicOn = false
 
     func start() {
         let hostingView = IslandHostingView(rootView: IslandView(
@@ -40,8 +43,8 @@ final class IslandController {
         watchMouse()
         watchFileDrags()
         watchBattery()
-        watchCalendar()
         watchMusic()
+        watchSettings()
     }
 
     func moveToNotch() {
@@ -91,7 +94,7 @@ final class IslandController {
     }
 
     private func updateFileDrag() {
-        guard let layout else { return }
+        guard let layout, Setting.fileShelf.isOn else { return }
         let isOnIsland = layout.isMouseOnIsland(NSEvent.mouseLocation, state: model.state)
         if isOnIsland != model.isDroppingFile {
             model.isDroppingFile = isOnIsland
@@ -111,6 +114,7 @@ final class IslandController {
     }
 
     private func addFiles(_ files: [URL]) {
+        guard Setting.fileShelf.isOn else { return }
         for file in files where !model.files.contains(file) {
             model.files.append(file)
         }
@@ -148,6 +152,39 @@ final class IslandController {
         }
         monitor.start()
         musicMonitor = monitor
+    }
+
+    private func watchSettings() {
+        applySettings()
+        settingsTask = Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: UserDefaults.didChangeNotification) {
+                self?.applySettings()
+            }
+        }
+    }
+
+    private func applySettings() {
+        if Setting.events.isOn, calendarMonitor == nil {
+            watchCalendar()
+        }
+        showLatestEvent()
+        if Setting.music.isOn != isMusicOn {
+            isMusicOn.toggle()
+            if isMusicOn {
+                showPlayingSong()
+            } else {
+                showSong(nil)
+            }
+        }
+        if !Setting.fileShelf.isOn, !model.files.isEmpty {
+            removeFiles(model.files)
+        }
+        if !Setting.keepAwake.isOn, model.isAwake {
+            toggleAwake()
+        }
+    }
+
+    private func showPlayingSong() {
         for player in MusicPlayer.allCases {
             if let song = MusicRemote.playingSong(in: player) {
                 updateSong(song, from: player)
@@ -156,11 +193,15 @@ final class IslandController {
     }
 
     private func updateSong(_ song: Song?, from player: MusicPlayer) {
-        guard song?.isPlaying == true || model.song?.player == player else { return }
+        guard isMusicOn, song?.isPlaying == true || model.song?.player == player else { return }
         var song = song
         if let newSong = song, newSong.startPosition == nil {
             song?.startPosition = startPosition(of: newSong)
         }
+        showSong(song)
+    }
+
+    private func showSong(_ song: Song?) {
         model.song = song
         updateExpandedSize()
         loadCover(for: song)
@@ -202,7 +243,12 @@ final class IslandController {
     }
 
     private func updateNextEvent(_ event: CalendarEvent?) {
-        model.nextEvent = event
+        latestEvent = event
+        showLatestEvent()
+    }
+
+    private func showLatestEvent() {
+        model.nextEvent = Setting.events.isOn ? latestEvent : nil
         updateExpandedSize()
         settle()
     }
@@ -216,7 +262,7 @@ final class IslandController {
     private func updateBattery(_ status: BatteryStatus?) {
         let wasUnplugged = model.battery?.isPluggedIn == false
         model.battery = status
-        if wasUnplugged, status?.isPluggedIn == true {
+        if Setting.charging.isOn, wasUnplugged, status?.isPluggedIn == true {
             showBriefly(.charging, seconds: 3)
         }
     }

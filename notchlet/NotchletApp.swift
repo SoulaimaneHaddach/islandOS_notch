@@ -6,8 +6,10 @@ struct NotchletApp: App {
 
     var body: some Scene {
         MenuBarExtra("notchlet", systemImage: "capsule.fill") {
-            PetToggle()
-            LoginToggle()
+            Button("Settings...") {
+                appDelegate.settings.show()
+            }
+            .keyboardShortcut(",")
             Divider()
             Button("Quit notchlet") {
                 NSApplication.shared.terminate(nil)
@@ -19,6 +21,7 @@ struct NotchletApp: App {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    let settings = SettingsWindow()
     private var island: IslandController?
     private var pets: PetsController?
 

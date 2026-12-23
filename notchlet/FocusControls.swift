@@ -4,6 +4,9 @@ struct FocusControls: View {
     let session: FocusSession?
     let start: (Int) -> Void
     let stop: () -> Void
+    @AppStorage(FocusLength.short.rawValue) private var shortMinutes = FocusLength.short.defaultMinutes
+    @AppStorage(FocusLength.medium.rawValue) private var mediumMinutes = FocusLength.medium.defaultMinutes
+    @AppStorage(FocusLength.long.rawValue) private var longMinutes = FocusLength.long.defaultMinutes
 
     var body: some View {
         HStack(spacing: 8) {
@@ -22,15 +25,21 @@ struct FocusControls: View {
             } else {
                 Text("Focus")
                 Spacer()
-                ForEach([15, 25, 50], id: \.self) { minutes in
-                    Button("\(minutes)") { start(minutes) }
-                        .accessibilityLabel("Focus for \(minutes) minutes")
+                Group {
+                    startButton(minutes: shortMinutes)
+                    startButton(minutes: mediumMinutes)
+                    startButton(minutes: longMinutes)
                 }
                 .buttonStyle(RoundButtonStyle(tint: .white))
             }
         }
         .font(.system(.subheadline, design: .rounded, weight: .semibold))
         .frame(height: 34)
+    }
+
+    private func startButton(minutes: Int) -> some View {
+        Button("\(minutes)") { start(minutes) }
+            .accessibilityLabel("Focus for \(minutes) minutes")
     }
 }
 
