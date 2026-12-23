@@ -97,10 +97,10 @@ final class Pet {
     }
 
     private func rest() async {
-        await stay(.sitting, seconds: 5...12)
+        await stay(.sitting, seconds: 12...30)
         switch Int.random(in: 0..<3) {
         case 0:
-            await stay(.sleeping, seconds: 20...60)
+            await stay(.sleeping, seconds: 40...120)
             await stay(.sitting, seconds: 2...4)
         case 1:
             await stay(.busy, seconds: 3...5)

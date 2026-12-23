@@ -11,7 +11,7 @@ struct RobotBody: View {
     private let heart = Color(red: 1, green: 0.56, blue: 0.64)
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 24, paused: !isAnimated)) { context in
+        TimelineView(.animation(minimumInterval: pose.frameTime, paused: !isAnimated)) { context in
             let time = context.date.timeIntervalSinceReferenceDate
             Canvas { context, _ in draw(in: context, time: time) }
         }

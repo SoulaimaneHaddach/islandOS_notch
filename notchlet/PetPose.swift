@@ -8,4 +8,8 @@ enum PetPose {
     var isMoving: Bool {
         self == .walking || self == .running
     }
+
+    var frameTime: Double {
+        self == .running ? 1.0 / 24 : 1.0 / 15
+    }
 }

@@ -9,7 +9,7 @@ struct CatBody: View {
         ZStack(alignment: .topLeading) {
             switch pose {
             case .walking, .running:
-                TimelineView(.animation(minimumInterval: 1.0 / 24)) { context in
+                TimelineView(.animation(minimumInterval: pose.frameTime)) { context in
                     let step = context.date.timeIntervalSinceReferenceDate * (pose == .running ? 34 : 18)
                     Canvas { context, _ in drawWalking(in: context, step: step) }
                 }
@@ -24,7 +24,7 @@ struct CatBody: View {
             case .busy:
                 Canvas { context, _ in drawSitting(in: context) }
                 face(x: 10.5, y: -0.5, look: nil)
-                TimelineView(.animation(minimumInterval: 1.0 / 24)) { context in
+                TimelineView(.animation(minimumInterval: pose.frameTime)) { context in
                     let step = context.date.timeIntervalSinceReferenceDate * 7
                     Canvas { context, _ in drawPaw(in: context, step: step) }
                 }

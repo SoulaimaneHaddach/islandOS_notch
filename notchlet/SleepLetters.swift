@@ -12,7 +12,7 @@ struct SleepLetters: View {
                         .opacity(index < count ? 1 : 0)
                 }
             }
-            .animation(.easeInOut(duration: 0.5), value: count)
+            .animation(.easeInOut(duration: 0.25), value: count)
         }
         .foregroundStyle(.white)
         .shadow(color: .black.opacity(0.6), radius: 1)
