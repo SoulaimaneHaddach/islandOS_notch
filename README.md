@@ -94,3 +94,7 @@ The project has no third-party libraries. It uses SwiftUI to draw, and AppKit fo
 | `Friend`, `Pet`, `PetGames`, `PetsController` | How your friends move, rest and play |
 | `CatBody`, `PetColors`, `RobotBody`, `Ball` | Drawings made in code, with no image files |
 | `Setting`, `SettingsView`, `SettingsWindow` | The settings |
+
+## License
+
+[MIT](LICENSE)
