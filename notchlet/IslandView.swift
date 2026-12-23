@@ -144,6 +144,7 @@ struct IslandView: View {
                 )
             }
         }
+        .padding(.bottom, model.showsShelf ? 14 : 0)
     }
 
     @ViewBuilder
