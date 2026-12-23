@@ -97,11 +97,21 @@ final class IslandController {
 
     private func updateSong(_ song: Song?, from player: MusicPlayer) {
         guard song?.isPlaying == true || model.song?.player == player else { return }
+        var song = song
+        if let newSong = song, newSong.startPosition == nil {
+            song?.startPosition = startPosition(of: newSong)
+        }
         model.song = song
         layout?.showsSong = song != nil
         model.expandedSize = layout?.expandedSize ?? .zero
         loadCover(for: song)
         settle()
+    }
+
+    private func startPosition(of song: Song) -> TimeInterval {
+        if song.isPlaying { return MusicRemote.position(in: song.player) }
+        guard let current = model.song, song.isSameTrack(as: current) else { return 0 }
+        return current.position(at: .now)
     }
 
     private func loadCover(for song: Song?) {

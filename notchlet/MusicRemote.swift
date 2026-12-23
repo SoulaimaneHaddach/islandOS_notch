@@ -16,17 +16,37 @@ enum MusicRemote {
 
     static func playingSong(in player: MusicPlayer) -> Song? {
         guard let title = run("if player state is playing then return name of current track", in: player)?.stringValue else { return nil }
+        let duration = run("duration of current track", in: player)?.doubleValue ?? 0
         let info: [String: Any] = [
             "Name": title,
             "Artist": run("artist of current track", in: player)?.stringValue ?? "",
             "Player State": "Playing",
-            "Duration": run("duration of current track", in: player)?.doubleValue ?? 0,
-            "Playback Position": run("player position", in: player)?.doubleValue ?? 0
+            "Duration": player == .appleMusic ? duration * 1000 : duration,
+            "Playback Position": position(in: player)
         ]
         return Song(info: info, player: player)
     }
 
+    static func position(in player: MusicPlayer) -> TimeInterval {
+        run("player position", in: player)?.doubleValue ?? 0
+    }
+
     static func cover(from player: MusicPlayer) async -> NSImage? {
+        switch player {
+        case .spotify: return await downloadedCover(from: player)
+        case .appleMusic:
+            if let cover = storedCover(in: player) { return cover }
+            try? await Task.sleep(for: .seconds(1))
+            return Task.isCancelled ? nil : storedCover(in: player)
+        }
+    }
+
+    private static func storedCover(in player: MusicPlayer) -> NSImage? {
+        guard let data = run("raw data of artwork 1 of current track", in: player)?.data else { return nil }
+        return NSImage(data: data)
+    }
+
+    private static func downloadedCover(from player: MusicPlayer) async -> NSImage? {
         guard let link = run("artwork url of current track", in: player)?.stringValue,
               let url = URL(string: link),
               player.canLoadCover(from: url),

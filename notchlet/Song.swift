@@ -6,7 +6,7 @@ struct Song: Equatable {
     let isPlaying: Bool
     let player: MusicPlayer
     let duration: TimeInterval
-    let startPosition: TimeInterval
+    var startPosition: TimeInterval?
     let updatedAt: Date
 
     init?(info: [AnyHashable: Any]?, player: MusicPlayer) {
@@ -16,14 +16,14 @@ struct Song: Equatable {
         self.artist = info?["Artist"] as? String ?? ""
         self.isPlaying = state == "Playing"
         self.player = player
-        self.duration = (info?["Duration"] as? Double ?? 0) / 1000
-        self.startPosition = info?["Playback Position"] as? Double ?? 0
+        self.duration = (info?["Duration"] as? Double ?? info?["Total Time"] as? Double ?? 0) / 1000
+        self.startPosition = info?["Playback Position"] as? Double
         self.updatedAt = .now
     }
 
     func position(at date: Date) -> TimeInterval {
         let playedSince = isPlaying ? max(0, date.timeIntervalSince(updatedAt)) : 0
-        return min(startPosition + playedSince, duration)
+        return min((startPosition ?? 0) + playedSince, duration)
     }
 
     func isSameTrack(as other: Song?) -> Bool {
@@ -33,23 +33,24 @@ struct Song: Equatable {
 
 enum MusicPlayer: CaseIterable {
     case spotify
+    case appleMusic
 
     var bundleID: String {
         switch self {
         case .spotify: "com.spotify.client"
+        case .appleMusic: "com.apple.Music"
         }
     }
 
     func canLoadCover(from url: URL) -> Bool {
-        guard url.scheme == "https", let host = url.host() else { return false }
-        switch self {
-        case .spotify: return host.hasSuffix(".scdn.co") || host.hasSuffix(".spotifycdn.com")
-        }
+        guard self == .spotify, url.scheme == "https", let host = url.host() else { return false }
+        return host.hasSuffix(".scdn.co") || host.hasSuffix(".spotifycdn.com")
     }
 
     var changeNotification: Notification.Name {
         switch self {
         case .spotify: Notification.Name("com.spotify.client.PlaybackStateChanged")
+        case .appleMusic: Notification.Name("com.apple.Music.playerInfo")
         }
     }
 }
