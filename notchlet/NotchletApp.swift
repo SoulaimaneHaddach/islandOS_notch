@@ -20,14 +20,19 @@ struct NotchletApp: App {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var island: IslandController?
+    private var cat: CatController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let island = IslandController()
         island.start()
         self.island = island
+        let cat = CatController()
+        cat.start()
+        self.cat = cat
     }
 
     func applicationDidChangeScreenParameters(_ notification: Notification) {
         island?.moveToNotch()
+        cat?.moveToNotch()
     }
 }
