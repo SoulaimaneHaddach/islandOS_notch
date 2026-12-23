@@ -154,6 +154,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "notchlet uses this to show the album cover and to play, pause and skip songs in Spotify and Apple Music.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "notchlet uses the camera only as a mirror. Nothing is recorded or sent.";
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "notchlet shows your next event in the notch. Your calendar stays on your Mac.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -176,6 +177,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "notchlet uses this to show the album cover and to play, pause and skip songs in Spotify and Apple Music.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "notchlet uses the camera only as a mirror. Nothing is recorded or sent.";
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "notchlet shows your next event in the notch. Your calendar stays on your Mac.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
