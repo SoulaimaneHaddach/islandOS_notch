@@ -10,7 +10,7 @@ struct IslandLayout {
     static let pageHeight: CGFloat = 110
     static let shelfHeight: CGFloat = 68
     static let mirrorHeight: CGFloat = 153
-    static let mirrorPageHeight: CGFloat = 181
+    static let tallPageHeight: CGFloat = 181
 
     let screenFrame: CGRect
     let notchSize: CGSize
@@ -33,25 +33,25 @@ struct IslandLayout {
     }
 
     var expandedSize: CGSize {
-        var size = CGSize(
+        CGSize(
             width: showsSong ? Self.expandedMusicWidth : max(Self.expandedWidth, wideSize.width),
-            height: notchSize.height + Self.pageHeight
+            height: notchSize.height + Self.height(of: page, showsMirror: showsMirror, showsShelf: showsShelf)
         )
-        guard page == .home else { return size }
-        if showsMirror {
-            size.height = notchSize.height + Self.mirrorPageHeight
-        }
-        if showsShelf {
-            size.height += Self.shelfHeight
-        }
-        return size
     }
 
     var windowFrame: CGRect {
         frame(for: CGSize(
             width: Self.expandedMusicWidth + Self.springMargin * 2,
-            height: notchSize.height + Self.mirrorPageHeight + Self.shelfHeight + Self.springMargin
+            height: notchSize.height + Self.tallPageHeight + Self.shelfHeight + Self.springMargin
         ))
+    }
+
+    static func height(of page: IslandPage, showsMirror: Bool, showsShelf: Bool) -> CGFloat {
+        switch page {
+        case .home: (showsMirror ? tallPageHeight : pageHeight) + (showsShelf ? shelfHeight : 0)
+        case .calendar: tallPageHeight
+        case .copied, .focus, .gitHub: pageHeight
+        }
     }
 
     func isMouseOnIsland(_ mouse: CGPoint, state: IslandState) -> Bool {
