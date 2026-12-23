@@ -14,6 +14,7 @@ struct IslandView: View {
     let sendMusicCommand: (MusicCommand) -> Void
     let moveFileDrag: () -> Void
     let removeFiles: ([URL]) -> Void
+    let openSettings: () -> Void
 
     private var size: CGSize {
         switch model.state {
@@ -89,6 +90,11 @@ struct IslandView: View {
         .foregroundStyle(.white)
         .frame(width: model.expandedSize.width, height: model.expandedSize.height - model.notchHeight)
         .padding(.top, model.notchHeight)
+        .overlay(alignment: .topTrailing) {
+            SettingsButton(open: openSettings)
+                .frame(height: model.notchHeight)
+                .padding(.trailing, 14)
+        }
         .modifier(BlurIn(isVisible: model.state == .expanded))
     }
 

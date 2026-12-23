@@ -27,7 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let island = IslandController()
-        island.start()
+        island.start { [weak self] in self?.settings.show() }
         self.island = island
         let pets = PetsController()
         pets.start { [weak island] in island?.restingWidth ?? 0 }

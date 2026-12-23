@@ -22,7 +22,7 @@ final class IslandController {
     private var latestEvent: CalendarEvent?
     private var isMusicOn = false
 
-    func start() {
+    func start(openSettings: @escaping () -> Void) {
         let hostingView = IslandHostingView(rootView: IslandView(
             model: model,
             cameraSession: camera.session,
@@ -32,7 +32,8 @@ final class IslandController {
             toggleMirror: { [weak self] in self?.toggleMirror() },
             sendMusicCommand: { [weak self] command in self?.sendMusicCommand(command) },
             moveFileDrag: { [weak self] in self?.updateHover() },
-            removeFiles: { [weak self] files in self?.removeFiles(files) }
+            removeFiles: { [weak self] files in self?.removeFiles(files) },
+            openSettings: openSettings
         ))
         hostingView.sizingOptions = []
         hostingView.safeAreaRegions = []
