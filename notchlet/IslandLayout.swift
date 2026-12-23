@@ -12,7 +12,7 @@ struct IslandLayout {
     static let musicHeight: CGFloat = 110
     static let shelfHeight: CGFloat = 68
     static let mirrorHeight: CGFloat = 153
-    static let copiedHeight: CGFloat = 77
+    static let smallPageHeight: CGFloat = 77
 
     let screenFrame: CGRect
     let notchSize: CGSize
@@ -38,8 +38,8 @@ struct IslandLayout {
     var expandedSize: CGSize {
         let width = showsSong ? Self.expandedMusicWidth : max(Self.expandedWidth, wideSize.width)
         let toolsHeight = Self.toolsHeight + (showsEvent ? Self.eventHeight : 0)
-        if page == .copied {
-            let height = showsSong ? Self.musicHeight : max(toolsHeight, Self.copiedHeight)
+        if page != .home {
+            let height = showsSong ? Self.musicHeight : max(toolsHeight, Self.smallPageHeight)
             return CGSize(width: width, height: notchSize.height + height)
         }
         let shelfHeight = showsShelf ? Self.shelfHeight : 0

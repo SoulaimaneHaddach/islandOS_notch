@@ -2,6 +2,7 @@ import SwiftUI
 
 struct FocusControls: View {
     let session: FocusSession?
+    let sessionsToday: Int
     let start: (Int) -> Void
     let stop: () -> Void
     @AppStorage(FocusLength.short.rawValue) private var shortMinutes = FocusLength.short.defaultMinutes
@@ -10,20 +11,28 @@ struct FocusControls: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "timer")
-                .foregroundStyle(.orange)
+            Image(systemName: session?.isBreak == true ? "leaf.fill" : "timer")
+                .foregroundStyle(color)
             if let session {
                 CountdownText(session: session)
                     .font(.system(.title2, design: .rounded, weight: .semibold))
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(color)
                 Spacer()
                 Button(action: stop) {
                     Image(systemName: "xmark")
                 }
-                .buttonStyle(RoundButtonStyle(tint: .orange))
-                .accessibilityLabel("Stop focus")
+                .buttonStyle(RoundButtonStyle(tint: color))
+                .accessibilityLabel(session.isBreak ? "Stop the break" : "Stop focus")
             } else {
-                Text("Focus")
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Focus")
+                    if sessionsToday > 0 {
+                        Text("\(sessionsToday) today")
+                            .font(.system(.caption2, design: .rounded, weight: .medium))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .lineLimit(1)
                 Spacer()
                 Group {
                     startButton(minutes: shortMinutes)
@@ -35,6 +44,10 @@ struct FocusControls: View {
         }
         .font(.system(.subheadline, design: .rounded, weight: .semibold))
         .frame(height: 34)
+    }
+
+    private var color: Color {
+        session?.isBreak == true ? .mint : .orange
     }
 
     private func startButton(minutes: Int) -> some View {

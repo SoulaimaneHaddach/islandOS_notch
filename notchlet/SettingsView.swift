@@ -16,6 +16,8 @@ struct SettingsView: View {
                 FocusLengthStepper("First button", length: .short)
                 FocusLengthStepper("Second button", length: .medium)
                 FocusLengthStepper("Third button", length: .long)
+                BreakStepper()
+                SettingToggle("Focus history", setting: .focusHistory)
             }
             FriendSettings("First friend in the menu bar", friend: .first)
             FriendSettings("Second friend in the menu bar", friend: .second)

@@ -22,7 +22,7 @@ struct IslandView: View {
     private var size: CGSize {
         switch model.state {
         case .collapsed: model.collapsedSize
-        case .charging, .focus, .focusDone, .eventSoon: model.wideSize
+        case .charging, .focus, .focusDone, .breakDone, .eventSoon: model.wideSize
         case .music: model.musicSize
         case .expanded: model.expandedSize
         }
@@ -31,7 +31,7 @@ struct IslandView: View {
     private var shape: IslandShape {
         switch model.state {
         case .collapsed: IslandShape(topRadius: 0, bottomRadius: 10)
-        case .charging, .focus, .focusDone, .eventSoon, .music: IslandShape(topRadius: 8, bottomRadius: 12)
+        case .charging, .focus, .focusDone, .breakDone, .eventSoon, .music: IslandShape(topRadius: 8, bottomRadius: 12)
         case .expanded: IslandShape(topRadius: 18, bottomRadius: 36)
         }
     }
@@ -54,7 +54,7 @@ struct IslandView: View {
         if reduceMotion { return .easeInOut(duration: 0.2) }
         switch model.state {
         case .collapsed, .focus, .eventSoon, .music: return .smooth(duration: 0.35)
-        case .charging, .focusDone, .expanded: return .spring(duration: 0.5, bounce: 0.25)
+        case .charging, .focusDone, .breakDone, .expanded: return .spring(duration: 0.5, bounce: 0.25)
         }
     }
 
@@ -98,6 +98,8 @@ struct IslandView: View {
             home
         case .copied:
             CopiedPage(copied: model.copied, isBlocked: model.isCopyBlocked, copy: copyAgain)
+        case .focus:
+            FocusPage(week: model.focusWeek)
         }
     }
 
@@ -133,7 +135,12 @@ struct IslandView: View {
     private var tools: some View {
         VStack(spacing: 12) {
             HStack(spacing: 10) {
-                FocusControls(session: model.focus, start: startFocus, stop: stopFocus)
+                FocusControls(
+                    session: model.focus,
+                    sessionsToday: model.focusWeek.last?.sessions ?? 0,
+                    start: startFocus,
+                    stop: stopFocus
+                )
                 if showsMirrorButton || showsAwakeButton {
                     divider(height: 20)
                 }
@@ -172,7 +179,7 @@ struct IslandView: View {
                     Text("\(battery.percent)%")
                 }
             case .focus:
-                Image(systemName: "timer")
+                Image(systemName: model.focus?.isBreak == true ? "leaf.fill" : "timer")
                 Spacer()
                 if let focus = model.focus {
                     CountdownText(session: focus, isRolling: false)
@@ -181,6 +188,10 @@ struct IslandView: View {
                 Image(systemName: "checkmark.circle.fill")
                 Spacer()
                 Text("Done")
+            case .breakDone:
+                Image(systemName: "timer")
+                Spacer()
+                Text("Ready")
             case .eventSoon:
                 Image(systemName: "calendar")
                 Spacer()
@@ -210,7 +221,8 @@ struct IslandView: View {
 
     private var wideColor: Color {
         switch model.state {
-        case .focus: .orange
+        case .focus: model.focus?.isBreak == true ? .mint : .orange
+        case .breakDone: .orange
         case .eventSoon: model.nextEvent?.color ?? .white
         default: .green
         }

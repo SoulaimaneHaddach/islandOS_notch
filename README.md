@@ -15,7 +15,8 @@ notchlet turns the notch into a small live space for music, a focus timer, files
 **In the island**
 
 - **Music** from Spotify and Apple Music, with the album cover, a progress bar, and play, pause and skip buttons. The colors follow the album cover.
-- **Focus timer** with the countdown next to the notch. The default times are 15, 25 and 50 minutes, and you can change them.
+- **Focus timer** with the countdown next to the notch. The default times are 15, 25 and 50 minutes, and you can change them. A 5 minute break starts after each session, and you can change it or turn it off.
+- **Focus history:** swipe to the last page to see your sessions today and in the last 7 days.
 - **Next calendar event**, with a countdown in the 10 minutes before it starts and a Join button for Zoom, Google Meet, Teams, Webex and FaceTime links.
 - **File shelf:** drag files onto the notch, then drag them out into another app. Your original files stay where they are.
 - **Copied things:** swipe left on the island with two fingers to see the last 20 texts you copied. Click one to copy it again.
@@ -73,6 +74,7 @@ notchlet collects no data and runs in the macOS App Sandbox.
 - **Calendar:** never changed, saved or sent anywhere. A meeting link opens only when you click Join.
 - **Files:** the shelf only remembers where your files are, and forgets them when you quit.
 - **Copied things:** kept only in memory and never sent anywhere. The list is gone when you quit. It shows every text you copy, passwords too, so turn it off in the settings if you share your screen. That also empties the list.
+- **Focus history:** only the number of sessions you finish each day, saved on your Mac.
 - **Mouse position:** used only to open the island and to let your friends see your mouse. It is not saved.
 
 ## How it works
@@ -89,7 +91,8 @@ The project has no third-party libraries. It uses SwiftUI to draw, and AppKit fo
 | `MusicMonitor`, `MusicRemote`, `Song` | Know what is playing and control it |
 | `SongPanel`, `SongProgress`, `MusicControls` | The music part of the open island |
 | `AlbumColor`, `VividColor` | Find the strongest color in the album cover |
-| `FocusSession`, `FocusControls` | The focus timer |
+| `FocusSession`, `FocusControls`, `BreakStepper` | The focus timer and the breaks |
+| `FocusHistory`, `FocusPage` | Count your sessions and show the last 7 days |
 | `CalendarMonitor`, `BatteryMonitor` | Read the calendar and the battery from macOS |
 | `MeetingLink` | Find the meeting link in an event |
 | `FileDragMonitor`, `FileDropView`, `FileShelf` | Catch files and keep them on the shelf |

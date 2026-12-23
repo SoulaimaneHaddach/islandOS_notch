@@ -272,18 +272,20 @@ final class IslandController {
         if !Setting.keepAwake.isOn, model.isAwake {
             toggleAwake()
         }
-        applyCopiedSetting()
+        applyPages()
         updateMood()
     }
 
-    private func applyCopiedSetting() {
-        guard Setting.copied.isOn != (copyMonitor != nil) else { return }
-        if Setting.copied.isOn {
-            watchCopies()
-            model.pages = [.home, .copied]
-        } else {
-            stopWatchingCopies()
-            model.pages = [.home]
+    private func applyPages() {
+        if Setting.copied.isOn != (copyMonitor != nil) {
+            Setting.copied.isOn ? watchCopies() : stopWatchingCopies()
+        }
+        var pages = [IslandPage.home]
+        if Setting.copied.isOn { pages.append(.copied) }
+        if Setting.focusHistory.isOn { pages.append(.focus) }
+        guard pages != model.pages else { return }
+        model.pages = pages
+        if !pages.contains(model.page) {
             showPage(.home)
         }
     }
@@ -385,14 +387,18 @@ final class IslandController {
     }
 
     private func startFocus(minutes: Int) {
+        startSession(minutes: minutes, isBreak: false)
+    }
+
+    private func startSession(minutes: Int, isBreak: Bool) {
         let duration = minutes * 60
-        model.focus = FocusSession(start: .now, end: .now + TimeInterval(duration))
+        model.focus = FocusSession(start: .now, end: .now + TimeInterval(duration), isBreak: isBreak)
         updateMood()
         focusTask?.cancel()
         focusTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(duration))
             guard !Task.isCancelled else { return }
-            self?.finishFocus()
+            self?.finishSession()
         }
     }
 
@@ -429,11 +435,20 @@ final class IslandController {
         updateExpandedSize()
     }
 
-    private func finishFocus() {
+    private func finishSession() {
+        let isBreak = model.focus?.isBreak == true
         model.focus = nil
-        updateMood()
         NSSound(named: "Glass")?.play()
-        showBriefly(.focusDone, seconds: 5)
+        if !isBreak {
+            FocusHistory.addSession()
+            model.focusWeek = FocusHistory.lastWeek()
+        }
+        if !isBreak, BreakLength.minutes > 0 {
+            startSession(minutes: BreakLength.minutes, isBreak: true)
+        } else {
+            updateMood()
+        }
+        showBriefly(isBreak ? .breakDone : .focusDone, seconds: 5)
     }
 
     private func showBriefly(_ state: IslandState, seconds: Int) {
@@ -453,7 +468,7 @@ final class IslandController {
             return
         }
         mood = PetMood(
-            isFocusing: model.focus != nil,
+            isFocusing: model.focus?.isBreak == false,
             battery: model.battery,
             isMusicPlaying: model.song?.isPlaying == true
         )
@@ -480,6 +495,7 @@ final class IslandController {
             lastPageSize = nil
             guard model.state != .expanded else { return }
             removeMissingFiles()
+            model.focusWeek = FocusHistory.lastWeek()
             setState(.expanded)
             HoverFeel.play()
         } else if model.state == .expanded {
