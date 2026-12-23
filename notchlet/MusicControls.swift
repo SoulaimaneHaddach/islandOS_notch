@@ -5,7 +5,7 @@ struct MusicControls: View {
     let send: (MusicCommand) -> Void
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 10) {
             button("backward.fill", label: "Previous song", command: .previous)
             button(isPlaying ? "pause.fill" : "play.fill", label: isPlaying ? "Pause" : "Play", command: .playPause)
             button("forward.fill", label: "Next song", command: .next)

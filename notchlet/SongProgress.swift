@@ -8,11 +8,11 @@ struct SongProgress: View {
             let position = song.position(at: context.date)
             HStack(spacing: 8) {
                 Text(timeText(position))
-                    .frame(width: 40, alignment: .leading)
+                    .frame(width: 34, alignment: .leading)
                 bar(fraction: song.duration > 0 ? position / song.duration : 0)
                     .animation(.linear(duration: 1), value: position)
                 Text("-" + timeText(song.duration - position))
-                    .frame(width: 40, alignment: .trailing)
+                    .frame(width: 34, alignment: .trailing)
             }
         }
         .font(.caption2.weight(.medium))
