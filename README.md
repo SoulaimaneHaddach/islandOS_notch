@@ -1,17 +1,31 @@
 # notchlet
 
-A Dynamic Island for the MacBook notch, built in Swift.
+A Dynamic Island for the MacBook notch, built in Swift. It comes with a cat and a robot.
 
-notchlet turns the notch into a small live space for quick info and controls, inspired by the Dynamic Island on iPhone. Move your mouse over the notch and the island grows. Move away and it shrinks back.
+notchlet turns the notch into a small live space for music, a focus timer, files and more, inspired by the Dynamic Island on iPhone. Move your mouse over the notch and the island grows. Move away and it shrinks back.
 
 ## Features
 
-- **Charging** animation with the battery level when you plug in the charger
-- **Focus timer** for 15, 25 or 50 minutes, with the countdown next to the notch
-- **Next calendar event**, with a countdown in the 10 minutes before it starts
-- **Trackpad click** you can feel when the island opens
-- **Open at login**, off by default
-- Supports the Reduce Motion accessibility setting
+**In the island**
+
+- **Music** from Spotify and Apple Music, with the album cover, a progress bar, and play, pause and skip buttons. The colors follow the album cover.
+- **Focus timer** with the countdown next to the notch. The default times are 15, 25 and 50 minutes, and you can change them.
+- **Next calendar event**, with a countdown in the 10 minutes before it starts.
+- **File shelf:** drag files onto the notch, then drag them out into another app. Your original files stay where they are.
+- **Mirror** to check your camera before a call.
+- **Keep awake** button that stops the Mac from going to sleep.
+- **Charging** animation with the battery level when you plug in the charger.
+
+**In the menu bar**
+
+- **A cat and a robot** live next to the notch. They walk, sleep, look at your mouse, play ball and chase each other. They run away if you touch them.
+
+**Settings**
+
+- Turn off anything you don't want.
+- Open notchlet at login, off by default.
+
+notchlet also follows the Reduce Motion accessibility setting.
 
 ## Requirements
 
@@ -30,31 +44,47 @@ open -a Xcode notchlet.xcodeproj
 
 Press **⌘R** in Xcode, then move your mouse onto the notch.
 
-notchlet has no Dock icon. Click the capsule icon in the menu bar to turn on **Open at login** or to quit.
+notchlet has no Dock icon. Click the capsule icon in the menu bar to open the settings or to quit.
 
-The first time you run it, macOS asks for calendar access. If you say no, everything else still works.
+### Permissions
 
-## How it works
+macOS asks for each permission when notchlet first needs it. If you say no, everything else still works.
 
-| Files | Role |
+| Permission | Used for |
 | --- | --- |
-| `NotchletApp`, `LoginToggle` | Start the app and show the menu bar menu |
-| `IslandController` | Connects everything and decides what the island shows |
-| `IslandState`, `IslandModel` | Hold what the island is showing now |
-| `IslandLayout` | Finds the notch and calculates sizes |
-| `IslandPanel`, `IslandHostingView` | Transparent window above the menu bar |
-| `IslandView` | Draws and animates the island |
-| `FocusControls`, `EventRow` | The parts inside the open island |
-| `BatteryMonitor`, `CalendarMonitor` | Read the battery and the calendar from macOS |
-| `FocusSession`, `CountdownText` | The focus timer |
-| `HoverFeel` | Trackpad click and short cursor stop |
-
-Built with Swift, SwiftUI and AppKit, with no third-party libraries.
+| Calendar | Showing your next event |
+| Control Spotify or Music | The song's cover and time, and the play, pause and skip buttons |
+| Camera | The mirror |
 
 ## Privacy
 
 notchlet collects no data and runs in the macOS App Sandbox.
 
-- **Internet:** used only to download the album cover of the song playing in Spotify, from Spotify's image server. Covers are not saved.
-- **Calendar:** used only to show your next event. It is never changed, saved or sent anywhere.
-- **Mouse position:** used only to know when to open the island.
+- **Internet:** used only to download the album cover of the song playing in Spotify, from Spotify's image servers. Covers are not saved.
+- **Camera:** on only while the mirror is open. Nothing is recorded, saved or sent.
+- **Calendar:** never changed, saved or sent anywhere.
+- **Files:** the shelf only remembers where your files are, and forgets them when you quit.
+- **Mouse position:** used only to open the island and to let the cat and the robot see your mouse. It is not saved.
+
+## How it works
+
+The project has no third-party libraries. It uses SwiftUI to draw, and AppKit for the windows above the menu bar.
+
+| Files | Role |
+| --- | --- |
+| `NotchletApp` | Starts the app and shows the menu bar menu |
+| `IslandController` | Connects everything and decides what the island shows |
+| `IslandState`, `IslandModel` | Hold what the island is showing now |
+| `IslandLayout` | Finds the notch and calculates sizes |
+| `IslandView`, `IslandPanel` | Draw the island, and the transparent window it lives in |
+| `MusicMonitor`, `MusicRemote`, `Song` | Know what is playing and control it |
+| `SongPanel`, `SongProgress`, `MusicControls` | The music part of the open island |
+| `AlbumColor`, `VividColor` | Find the strongest color in the album cover |
+| `FocusSession`, `FocusControls` | The focus timer |
+| `CalendarMonitor`, `BatteryMonitor` | Read the calendar and the battery from macOS |
+| `FileDragMonitor`, `FileDropView`, `FileShelf` | Catch files and keep them on the shelf |
+| `MirrorCamera`, `MirrorView` | The camera mirror |
+| `KeepAwake` | Stops the Mac from going to sleep |
+| `Pet`, `PetGames`, `PetsController` | How the cat and the robot move, rest and play |
+| `CatBody`, `RobotBody`, `Ball` | Drawings made in code, with no image files |
+| `Setting`, `SettingsView`, `SettingsWindow` | The settings |
