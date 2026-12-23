@@ -3,6 +3,7 @@ import Foundation
 struct IslandLayout {
     static let extraWidthPerSide: CGFloat = 0
     static let wideWidthPerSide: CGFloat = 76
+    static let messageContentHeight: CGFloat = 44
     static let expandedWidth: CGFloat = 380
     static let springMargin: CGFloat = 16
     static let expandedContentHeight: CGFloat = 176
@@ -17,6 +18,10 @@ struct IslandLayout {
 
     var wideSize: CGSize {
         CGSize(width: notchSize.width + Self.wideWidthPerSide * 2, height: notchSize.height)
+    }
+
+    var messageSize: CGSize {
+        CGSize(width: wideSize.width, height: notchSize.height + Self.messageContentHeight)
     }
 
     var expandedSize: CGSize {
@@ -41,7 +46,7 @@ struct IslandLayout {
 
     private func size(for state: IslandState) -> CGSize {
         switch state {
-        case .collapsed: collapsedSize
+        case .collapsed, .message: collapsedSize
         case .charging, .focus, .focusDone, .eventSoon: wideSize
         case .expanded: expandedSize
         }

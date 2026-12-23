@@ -10,12 +10,17 @@ struct IslandView: View {
         switch model.state {
         case .collapsed: model.collapsedSize
         case .charging, .focus, .focusDone, .eventSoon: model.wideSize
+        case .message: model.messageSize
         case .expanded: model.expandedSize
         }
     }
 
     private var cornerRadius: CGFloat {
-        model.state == .expanded ? 32 : 10
+        switch model.state {
+        case .expanded: 32
+        case .message: 22
+        default: 10
+        }
     }
 
     private var shape: UnevenRoundedRectangle {
@@ -31,6 +36,7 @@ struct IslandView: View {
             .fill(.black)
             .overlay(alignment: .top) { expandedContent }
             .overlay(alignment: .top) { wideContent }
+            .overlay(alignment: .top) { messageContent }
             .clipShape(shape)
             .frame(width: size.width, height: size.height)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -61,9 +67,19 @@ struct IslandView: View {
         .foregroundStyle(.white)
         .frame(width: model.expandedSize.width, height: IslandLayout.expandedContentHeight)
         .padding(.top, model.notchHeight)
-        .scaleEffect(model.state == .expanded || reduceMotion ? 1 : 0.9, anchor: .top)
-        .blur(radius: model.state == .expanded || reduceMotion ? 0 : 12)
-        .opacity(model.state == .expanded ? 1 : 0)
+        .modifier(BlurIn(isVisible: model.state == .expanded))
+    }
+
+    private var messageContent: some View {
+        ZStack {
+            if let message = model.message {
+                MessageRow(message: message)
+            }
+        }
+        .padding(.horizontal, 20)
+        .frame(width: model.messageSize.width, height: IslandLayout.messageContentHeight)
+        .padding(.top, model.notchHeight)
+        .modifier(BlurIn(isVisible: model.state == .message))
     }
 
     private var wideContent: some View {
@@ -95,7 +111,7 @@ struct IslandView: View {
                         Text(minutes == 0 ? "now" : "\(minutes) min")
                     }
                 }
-            case .collapsed, .expanded:
+            case .collapsed, .message, .expanded:
                 EmptyView()
             }
         }

@@ -4,5 +4,6 @@ enum IslandState {
     case focus
     case focusDone
     case eventSoon
+    case message
     case expanded
 }

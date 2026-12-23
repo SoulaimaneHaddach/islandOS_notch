@@ -24,9 +24,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let island = IslandController()
         island.start()
         self.island = island
+        listenForLinks()
     }
 
     func applicationDidChangeScreenParameters(_ notification: Notification) {
         island?.moveToNotch()
+    }
+
+    private func listenForLinks() {
+        NSAppleEventManager.shared().setEventHandler(
+            self,
+            andSelector: #selector(openLink(_:reply:)),
+            forEventClass: AEEventClass(kInternetEventClass),
+            andEventID: AEEventID(kAEGetURL)
+        )
+    }
+
+    @objc private func openLink(_ event: NSAppleEventDescriptor, reply: NSAppleEventDescriptor) {
+        guard let link = event.paramDescriptor(forKeyword: AEKeyword(keyDirectObject))?.stringValue,
+              let url = URL(string: link),
+              let message = IslandMessage(url: url) else { return }
+        island?.show(message)
     }
 }
