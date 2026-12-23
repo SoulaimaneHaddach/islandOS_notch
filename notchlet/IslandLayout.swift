@@ -4,6 +4,7 @@ struct IslandLayout {
     static let extraWidthPerSide: CGFloat = 12
     static let wideWidthPerSide: CGFloat = 76
     static let expandedWidth: CGFloat = 380
+    static let springMargin: CGFloat = 16
     static let expandedContentHeight: CGFloat = 128
 
     let screenFrame: CGRect
@@ -26,7 +27,10 @@ struct IslandLayout {
     }
 
     var windowFrame: CGRect {
-        frame(for: expandedSize)
+        frame(for: CGSize(
+            width: expandedSize.width + Self.springMargin * 2,
+            height: expandedSize.height + Self.springMargin
+        ))
     }
 
     func isMouseOnIsland(_ mouse: CGPoint, state: IslandState) -> Bool {

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct IslandView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let model: IslandModel
     let name = "soulaimane"
     let startFocus: (Int) -> Void
@@ -35,7 +36,12 @@ struct IslandView: View {
             .frame(width: size.width, height: size.height)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .ignoresSafeArea()
-            .animation(.smooth(duration: 0.35), value: model.state)
+            .animation(motion, value: model.state)
+    }
+
+    private var motion: Animation {
+        if reduceMotion { return .easeInOut(duration: 0.2) }
+        return model.state == .collapsed ? .smooth(duration: 0.35) : .spring(duration: 0.5, bounce: 0.25)
     }
 
     private var expandedContent: some View {
@@ -60,6 +66,8 @@ struct IslandView: View {
         .foregroundStyle(.white)
         .frame(width: model.expandedSize.width, height: IslandLayout.expandedContentHeight)
         .padding(.top, model.notchHeight)
+        .scaleEffect(model.state == .expanded || reduceMotion ? 1 : 0.9, anchor: .top)
+        .blur(radius: model.state == .expanded || reduceMotion ? 0 : 12)
         .opacity(model.state == .expanded ? 1 : 0)
     }
 
@@ -91,5 +99,7 @@ struct IslandView: View {
         .font(.headline)
         .foregroundStyle(model.state == .focus ? .orange : .green)
         .frame(width: model.wideSize.width, height: model.notchHeight)
+        .id(model.state)
+        .transition(reduceMotion ? AnyTransition.opacity : AnyTransition(.blurReplace))
     }
 }

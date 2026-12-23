@@ -120,7 +120,9 @@ final class IslandController {
     private func updateHover() {
         guard let layout else { return }
         if layout.isMouseOnIsland(NSEvent.mouseLocation, state: model.state) {
+            guard model.state != .expanded else { return }
             setState(.expanded)
+            NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
         } else if model.state == .expanded {
             setState(restingState)
         }

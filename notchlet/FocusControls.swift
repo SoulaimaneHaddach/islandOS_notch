@@ -32,5 +32,7 @@ struct IslandButtonStyle: ButtonStyle {
             .padding(.vertical, 5)
             .background(.white.opacity(configuration.isPressed ? 0.35 : 0.18), in: Capsule())
             .contentShape(Capsule())
+            .scaleEffect(configuration.isPressed ? 0.94 : 1)
+            .animation(.snappy(duration: 0.2), value: configuration.isPressed)
     }
 }
