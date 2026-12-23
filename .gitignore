@@ -1,0 +1,12 @@
+.DS_Store
+xcuserdata/
+DerivedData/
+build/
+.build/
+.swiftpm/
+.vscode/
+*.xcarchive
+*.dmg
+*.p12
+*.provisionprofile
+LEARN.md
