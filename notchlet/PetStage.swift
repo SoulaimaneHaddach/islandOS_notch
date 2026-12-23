@@ -2,12 +2,14 @@ import SwiftUI
 
 struct PetStage: View {
     let pets: [PetModel]
+    let ball: BallModel
 
     var body: some View {
         ZStack(alignment: .bottom) {
             ForEach(pets, id: \.kind) { pet in
                 PetView(model: pet)
             }
+            BallView(ball: ball)
         }
         .padding(.bottom, 2)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
@@ -33,7 +35,7 @@ struct PetView: View {
                 }
             }
             .animation(.easeInOut(duration: 0.25), value: model.pose)
-            .offset(x: model.position)
+            .offset(x: model.position, y: -model.jumpHeight)
     }
 
     @ViewBuilder
