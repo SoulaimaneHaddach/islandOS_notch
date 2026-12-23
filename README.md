@@ -85,7 +85,7 @@ The project has no third-party libraries. It uses SwiftUI to draw, and AppKit fo
 | `IslandController` | Connects everything and decides what the island shows |
 | `IslandState`, `IslandModel` | Hold what the island is showing now |
 | `IslandLayout` | Finds the notch and calculates sizes |
-| `IslandView`, `IslandPanel` | Draw the island, and the transparent window it lives in |
+| `IslandView`, `IslandShape`, `IslandPanel` | Draw the island, and the transparent window it lives in |
 | `MusicMonitor`, `MusicRemote`, `Song` | Know what is playing and control it |
 | `SongPanel`, `SongProgress`, `MusicControls` | The music part of the open island |
 | `AlbumColor`, `VividColor` | Find the strongest color in the album cover |
