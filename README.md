@@ -15,10 +15,9 @@ notchlet turns the notch into a small live space for music, a focus timer, files
 **In the island**
 
 - **Music** from Spotify and Apple Music, with the album cover, a progress bar, and play, pause and skip buttons. The colors follow the album cover.
-- **Focus timer** with the countdown next to the notch. The default times are 15, 25 and 50 minutes, and you can change them. A 5 minute break starts after each session, and you can change it or turn it off.
-- **Focus history:** swipe to the last page to see your sessions today and in the last 7 days.
-- **GitHub squares:** type your GitHub username in the settings to see your green squares and how many days in a row you were active. They can also take the place of the focus timer next to the song.
-- **Next calendar event**, with a countdown in the 10 minutes before it starts and a Join button for Zoom, Google Meet, Teams, Webex and FaceTime links.
+- **Focus timer** with the countdown next to the notch. The default times are 15, 25 and 50 minutes, and you can change them. A 5 minute break starts after each session, and you can change it or turn it off. Under the timer you see your sessions today and in the last 7 days.
+- **GitHub squares:** type your GitHub username in the settings to see your green squares and how many days in a row you were active. Choose in the settings if the focus timer or the squares show next to the song. The other one gets its own page.
+- **Calendar:** a page with the whole month. Click a day to see its events. The notch shows a countdown in the 10 minutes before an event, with a Join button for Zoom, Google Meet, Teams, Webex and FaceTime links.
 - **File shelf:** drag files onto the notch, then drag them out into another app. Your original files stay where they are.
 - **Copied things:** swipe left on the island with two fingers to see the last 20 texts you copied. Click one to copy it again.
 - **Mirror** to check your camera before a call.
@@ -61,7 +60,7 @@ macOS asks for each permission when notchlet first needs it. If you say no, ever
 
 | Permission | Used for |
 | --- | --- |
-| Calendar | Showing your next event |
+| Calendar | Showing your events |
 | Control Spotify or Music | The song's cover and time, and the play, pause and skip buttons |
 | Camera | The mirror |
 | Paste from Other Apps | The list of copied things, on newer versions of macOS |
@@ -96,6 +95,8 @@ The project has no third-party libraries. It uses SwiftUI to draw, and AppKit fo
 | `FocusHistory`, `FocusPage` | Count your sessions and show the last 7 days |
 | `GitHubMonitor`, `GitHubYear`, `GitHubView`, `GitHubSettings` | Read and show your public GitHub squares |
 | `CalendarMonitor`, `BatteryMonitor` | Read the calendar and the battery from macOS |
+| `CalendarMonth`, `CalendarPage`, `MonthGrid` | The calendar page |
+| `CornerButton`, `CornerButtons` | The keep awake, mirror and settings buttons |
 | `MeetingLink` | Find the meeting link in an event |
 | `FileDragMonitor`, `FileDropView`, `FileShelf` | Catch files and keep them on the shelf |
 | `IslandPage`, `PageButtons`, `SwipeMonitor` | The pages of the island and the swipe between them |
