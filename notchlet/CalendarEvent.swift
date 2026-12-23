@@ -20,6 +20,14 @@ struct CalendarEvent: Equatable {
         link != nil && !isAllDay && isSoon(at: date) && date < end
     }
 
+    func isNow(at date: Date) -> Bool {
+        !isAllDay && start <= date && date < end
+    }
+
+    func isOver(at date: Date) -> Bool {
+        !isAllDay && end <= date
+    }
+
     func isSame(as other: CalendarEvent?) -> Bool {
         title == other?.title && start == other?.start
     }

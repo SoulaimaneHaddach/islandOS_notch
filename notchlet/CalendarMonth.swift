@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 
 struct CalendarMonth: Equatable {
     let start: Date
@@ -41,5 +41,13 @@ struct CalendarMonth: Equatable {
         return events
             .filter { $0.start < nextDay && ($0.end > day || $0.start >= day) }
             .sorted { ($0.isAllDay ? 0 : 1, $0.start) < ($1.isAllDay ? 0 : 1, $1.start) }
+    }
+
+    func eventColors(on day: Date) -> [Color] {
+        var colors: [Color] = []
+        for event in events(on: day) where !colors.contains(event.color) && colors.count < 3 {
+            colors.append(event.color)
+        }
+        return colors
     }
 }
