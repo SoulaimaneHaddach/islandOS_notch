@@ -46,7 +46,7 @@ open -a Xcode notchlet.xcodeproj
 
 Press **⌘R** in Xcode, then move your mouse onto the notch.
 
-notchlet has no Dock icon. Click the capsule icon in the menu bar to open the settings or to quit.
+notchlet has no Dock icon. Click the gear inside the island to open the settings, or the capsule icon in the menu bar to open them or to quit.
 
 ### Permissions
 
