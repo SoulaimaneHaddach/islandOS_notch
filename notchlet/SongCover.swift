@@ -13,7 +13,7 @@ struct SongCover: View {
                     .interpolation(.high)
                     .scaledToFill()
                     .frame(width: size, height: size)
-                    .clipShape(RoundedRectangle(cornerRadius: size * 0.22, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
                     .transition(.opacity)
             } else {
                 PlayerIcon(player: player, size: size)
