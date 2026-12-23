@@ -1,3 +1,5 @@
+<img src="notchlet/Assets.xcassets/AppIcon.appiconset/icon_256.png" width="128" alt="notchlet icon">
+
 # notchlet
 
 A Dynamic Island for the MacBook notch, built in Swift. It comes with two little friends in your menu bar.
