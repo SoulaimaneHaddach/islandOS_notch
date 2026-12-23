@@ -31,7 +31,7 @@ notchlet turns the notch into a small live space for music, a focus timer, files
 - Turn off anything you don't want.
 - Open notchlet at login, off by default.
 
-notchlet also follows the Reduce Motion accessibility setting.
+notchlet also follows the Reduce Motion accessibility setting. In Low Power Mode, your friends stay where they are to save battery, and only run if you touch them.
 
 ## Requirements
 

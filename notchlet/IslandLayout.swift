@@ -1,7 +1,6 @@
 import Foundation
 
 struct IslandLayout {
-    static let extraWidthPerSide: CGFloat = 0
     static let wideWidthPerSide: CGFloat = 58
     static let musicWidthPerSide: CGFloat = 40
     static let expandedWidth: CGFloat = 380
@@ -23,7 +22,7 @@ struct IslandLayout {
     var showsMirror = false
 
     var collapsedSize: CGSize {
-        CGSize(width: notchSize.width + Self.extraWidthPerSide * 2, height: notchSize.height)
+        notchSize
     }
 
     var wideSize: CGSize {
