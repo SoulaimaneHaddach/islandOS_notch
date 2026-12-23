@@ -64,7 +64,7 @@ struct IslandView: View {
                 content(of: page)
                     .padding(.horizontal, 24)
                     .frame(width: model.expandedSize.width, height: model.expandedSize.height - model.notchHeight)
-                    .environment(\.isOnScreen, model.state == .expanded && page == model.page)
+                    .geometryGroup()
                     .allowsHitTesting(page == model.page)
                     .accessibilityHidden(page != model.page)
             }

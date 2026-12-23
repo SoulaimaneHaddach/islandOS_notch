@@ -12,6 +12,7 @@ struct SongProgress: View {
                     .frame(width: 34, alignment: .leading)
                 bar(fraction: song.duration > 0 ? position / song.duration : 0)
                     .animation(.linear(duration: 1), value: position)
+                    .geometryGroup()
                 Text("-" + timeText(song.duration - position))
                     .frame(width: 34, alignment: .trailing)
             }
