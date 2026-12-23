@@ -6,6 +6,10 @@ A Dynamic Island for the MacBook notch, built in Swift. It comes with two little
 
 notchlet turns the notch into a small live space for music, a focus timer, files and more, inspired by the Dynamic Island on iPhone. Move your mouse over the notch and the island grows. Move away and it shrinks back.
 
+![Animated demo of notchlet: the two friends, music, the focus timer and the file shelf](docs/demo.gif)
+
+*An animated demo, not a screen recording.*
+
 ## Features
 
 **In the island**
