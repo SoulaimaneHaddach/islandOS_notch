@@ -7,6 +7,7 @@ final class IslandController {
     private let model = IslandModel()
     private let panel = IslandPanel()
     private let keepAwake = KeepAwake()
+    private let camera = MirrorCamera()
     private var layout: IslandLayout?
     private var mouseMonitors: [Any] = []
     private var batteryMonitor: BatteryMonitor?
@@ -21,9 +22,11 @@ final class IslandController {
     func start() {
         let hostingView = IslandHostingView(rootView: IslandView(
             model: model,
+            cameraSession: camera.session,
             startFocus: { [weak self] minutes in self?.startFocus(minutes: minutes) },
             stopFocus: { [weak self] in self?.stopFocus() },
             toggleAwake: { [weak self] in self?.toggleAwake() },
+            toggleMirror: { [weak self] in self?.toggleMirror() },
             sendMusicCommand: { [weak self] command in self?.sendMusicCommand(command) },
             moveFileDrag: { [weak self] in self?.updateHover() },
             removeFiles: { [weak self] files in self?.removeFiles(files) }
@@ -82,6 +85,7 @@ final class IslandController {
     private func updateExpandedSize() {
         layout?.showsSong = model.song != nil
         layout?.showsEvent = model.nextEvent != nil
+        layout?.showsMirror = model.isMirrorOpen
         layout?.showsShelf = model.isDroppingFile || !model.files.isEmpty
         model.expandedSize = layout?.expandedSize ?? .zero
     }
@@ -238,6 +242,28 @@ final class IslandController {
         keepAwake.set(model.isAwake)
     }
 
+    private func toggleMirror() {
+        if model.isMirrorOpen {
+            closeMirror()
+            return
+        }
+        Task {
+            let isReady = await camera.prepare()
+            guard model.state == .expanded, !model.isMirrorOpen else { return }
+            if isReady { camera.start() }
+            model.isCameraBlocked = !isReady
+            model.isMirrorOpen = true
+            updateExpandedSize()
+        }
+    }
+
+    private func closeMirror() {
+        guard model.isMirrorOpen else { return }
+        camera.stop()
+        model.isMirrorOpen = false
+        updateExpandedSize()
+    }
+
     private func finishFocus() {
         model.focus = nil
         NSSound(named: "Glass")?.play()
@@ -279,5 +305,8 @@ final class IslandController {
         guard state != model.state else { return }
         model.state = state
         panel.ignoresMouseEvents = state != .expanded
+        if state != .expanded {
+            closeMirror()
+        }
     }
 }

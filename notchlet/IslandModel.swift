@@ -18,6 +18,8 @@ final class IslandModel {
     var song: Song?
     var cover: NSImage?
     var coverColor: Color?
+    var isMirrorOpen = false
+    var isCameraBlocked = false
     var files: [URL] = []
     var isDroppingFile = false
 }

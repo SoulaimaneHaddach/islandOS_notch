@@ -1,11 +1,14 @@
+import AVFoundation
 import SwiftUI
 
 struct IslandView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let model: IslandModel
+    let cameraSession: AVCaptureSession
     let startFocus: (Int) -> Void
     let stopFocus: () -> Void
     let toggleAwake: () -> Void
+    let toggleMirror: () -> Void
     let sendMusicCommand: (MusicCommand) -> Void
     let moveFileDrag: () -> Void
     let removeFiles: ([URL]) -> Void
@@ -57,11 +60,18 @@ struct IslandView: View {
         VStack(spacing: 12) {
             HStack(spacing: 20) {
                 if let song = model.song {
-                    SongPanel(song: song, cover: model.cover, color: model.coverColor, send: sendMusicCommand)
+                    if model.isMirrorOpen {
+                        mirror
+                    } else {
+                        SongPanel(song: song, cover: model.cover, color: model.coverColor, send: sendMusicCommand)
+                    }
                     divider(height: 74)
                 }
                 tools
                     .frame(width: model.song == nil ? nil : IslandLayout.toolsWidth)
+            }
+            if model.isMirrorOpen, model.song == nil {
+                mirror
             }
             if model.isDroppingFile || !model.files.isEmpty {
                 FileShelf(
@@ -85,12 +95,18 @@ struct IslandView: View {
             HStack(spacing: 10) {
                 FocusControls(session: model.focus, start: startFocus, stop: stopFocus)
                 divider(height: 20)
+                MirrorButton(isOpen: model.isMirrorOpen, toggle: toggleMirror)
                 AwakeButton(isAwake: model.isAwake, toggle: toggleAwake)
             }
             if let event = model.nextEvent {
                 EventRow(event: event)
             }
         }
+    }
+
+    private var mirror: some View {
+        MirrorView(session: cameraSession, isBlocked: model.isCameraBlocked)
+            .transition(.opacity)
     }
 
     private func divider(height: CGFloat) -> some View {
