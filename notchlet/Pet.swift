@@ -4,7 +4,7 @@ import SwiftUI
 @MainActor
 final class Pet {
     let model: PetModel
-    weak var friend: Pet?
+    var friends: () -> [Pet] = { [] }
     var islandWidth: () -> Double = { 0 }
     private let hiddenDepth = 24.0
     private let peekDepth = 2.0
@@ -14,6 +14,10 @@ final class Pet {
     private var layout: IslandLayout?
     private var lifeTask: Task<Void, Never>?
 
+    var isActive: Bool {
+        layout != nil
+    }
+
     init(kind: PetKind, walkingSpeed: Double, runningSpeed: Double, startSide: Double) {
         model = PetModel(kind: kind)
         self.walkingSpeed = walkingSpeed
@@ -22,8 +26,9 @@ final class Pet {
     }
 
     func start(in layout: IslandLayout) {
+        model.position = freeSpot(in: layout, side: startSide)
         self.layout = layout
-        model.position = startSide * spot(in: layout)
+        model.isVisible = true
         model.isFacingLeft = startSide > 0
         startLife(in: layout, isScared: false)
     }
@@ -31,6 +36,7 @@ final class Pet {
     func stop() {
         lifeTask?.cancel()
         model.pose = .sitting
+        model.isVisible = false
         layout = nil
     }
 
@@ -162,8 +168,8 @@ final class Pet {
 
     private func freeSpot(in layout: IslandLayout, side: Double) -> Double {
         let spots = (0..<12).map { _ in side * spot(in: layout) }
-        guard let friend else { return spots[0] }
-        let distance = { (spot: Double) in abs(spot - friend.model.position) }
+        let taken = friends().filter { $0 !== self && $0.isActive }.map(\.model.position)
+        let distance = { (spot: Double) in taken.map { abs(spot - $0) }.min() ?? .infinity }
         return spots.first { distance($0) > 40 } ?? spots.max { distance($0) < distance($1) } ?? spots[0]
     }
 

@@ -16,8 +16,10 @@ struct SettingsView: View {
                 FocusLengthStepper("Second button", length: .medium)
                 FocusLengthStepper("Third button", length: .long)
             }
-            Section("Menu bar") {
-                SettingToggle("Cat and robot", setting: .pets)
+            Section("Menu bar friends") {
+                SettingToggle("Orange cat", setting: .orangeCat)
+                SettingToggle("White cat", setting: .whiteCat)
+                SettingToggle("Robot", setting: .robot)
             }
             Section("General") {
                 SettingToggle("Click feel when the island opens", setting: .hoverFeel)
@@ -25,7 +27,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 400, height: 620)
+        .frame(width: 400, height: 690)
     }
 }
 

@@ -3,24 +3,30 @@ import SwiftUI
 
 @MainActor
 final class PetsController {
-    static let distanceFromNotch = 80.0...170.0
-    private let cat = Pet(kind: .cat, walkingSpeed: 28, runningSpeed: 110, startSide: -1)
-    private let robot = Pet(kind: .robot, walkingSpeed: 22, runningSpeed: 85, startSide: 1)
+    static let distanceFromNotch = 80.0...210.0
+    private let pets = [
+        Pet(kind: .robot, walkingSpeed: 22, runningSpeed: 85, startSide: 1),
+        Pet(kind: .whiteCat, walkingSpeed: 25, runningSpeed: 120, startSide: 1),
+        Pet(kind: .orangeCat, walkingSpeed: 28, runningSpeed: 110, startSide: -1)
+    ]
+    private var players: [Pet] = []
     private let ball = BallModel()
     private let panel = PetPanel()
     private var layout: IslandLayout?
-    private var isShowing = false
-    private var isPlaying = false
     private var playTask: Task<Void, Never>?
     private var mouseMonitor: Any?
     private var settingTask: Task<Void, Never>?
 
+    private var activePets: [Pet] {
+        pets.filter(\.isActive)
+    }
+
     func start(islandWidth: @escaping () -> Double) {
-        cat.friend = robot
-        robot.friend = cat
-        cat.islandWidth = islandWidth
-        robot.islandWidth = islandWidth
-        let hostingView = NSHostingView(rootView: PetStage(pets: [robot.model, cat.model], ball: ball))
+        for pet in pets {
+            pet.friends = { [weak self] in self?.pets ?? [] }
+            pet.islandWidth = islandWidth
+        }
+        let hostingView = NSHostingView(rootView: PetStage(pets: pets.map(\.model), ball: ball))
         hostingView.sizingOptions = []
         hostingView.safeAreaRegions = []
         panel.contentView = hostingView
@@ -51,33 +57,35 @@ final class PetsController {
     }
 
     private func update() {
-        guard let layout, Setting.pets.isOn else {
-            hide()
-            return
+        guard let layout else { return }
+        for pet in pets where pet.isActive != pet.model.kind.setting.isOn {
+            if pet.isActive {
+                if players.contains(where: { $0 === pet }) {
+                    restartGames(in: layout)
+                }
+                pet.stop()
+            } else {
+                pet.start(in: layout)
+            }
         }
-        guard !isShowing else { return }
-        isShowing = true
-        panel.orderFrontRegardless()
-        cat.start(in: layout)
-        robot.start(in: layout)
-        startGames(in: layout)
+        if activePets.isEmpty {
+            hide()
+        } else if playTask == nil {
+            panel.orderFrontRegardless()
+            startGames(in: layout)
+        }
     }
 
     private func startGames(in layout: IslandLayout) {
-        let games = PetGames(cat: cat, robot: robot, ball: ball)
         playTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(20))
             var isBallNext = true
             while !Task.isCancelled {
-                if self?.beginPlay() == true {
-                    if isBallNext {
-                        await games.playBall(notchWidth: layout.notchSize.width)
-                    } else {
-                        await games.chase(notchWidth: layout.notchSize.width)
-                    }
+                if let self, self.beginPlay() {
+                    await self.play(isBall: isBallNext, notchWidth: layout.notchSize.width)
                     guard !Task.isCancelled else { return }
                     isBallNext.toggle()
-                    self?.endPlay()
+                    self.endPlay()
                     try? await Task.sleep(for: .seconds(.random(in: 60...150)))
                 } else {
                     try? await Task.sleep(for: .seconds(5))
@@ -87,44 +95,56 @@ final class PetsController {
     }
 
     private func beginPlay() -> Bool {
-        let areReady = [cat, robot].allSatisfy { !$0.model.pose.isMoving && $0.model.pose != .sleeping }
-        guard areReady, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return false }
-        isPlaying = true
-        cat.beginPlay()
-        robot.beginPlay()
+        let ready = activePets.filter { !$0.model.pose.isMoving && $0.model.pose != .sleeping }
+        guard ready.count >= 2, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return false }
+        players = Array(ready.shuffled().prefix(2))
+        players.forEach { $0.beginPlay() }
         return true
     }
 
+    private func play(isBall: Bool, notchWidth: Double) async {
+        let games = PetGames(first: players[0], second: players[1], ball: ball)
+        guard isBall else {
+            await games.chase(notchWidth: notchWidth)
+            return
+        }
+        let watcher = activePets.first { pet in !players.contains { $0 === pet } }
+        let crowdedSide = watcher?.model.position ?? -players[0].model.position
+        await games.playBall(side: crowdedSide < 0 ? 1 : -1, notchWidth: notchWidth)
+    }
+
     private func endPlay() {
-        isPlaying = false
-        cat.endPlay()
-        robot.endPlay()
+        players.forEach { $0.endPlay() }
+        players = []
     }
 
     private func stopGames() {
         playTask?.cancel()
-        isPlaying = false
+        playTask = nil
         ball.disappear()
+        endPlay()
+    }
+
+    private func restartGames(in layout: IslandLayout) {
+        stopGames()
+        startGames(in: layout)
     }
 
     private func hide() {
-        isShowing = false
         stopGames()
-        cat.stop()
-        robot.stop()
+        pets.forEach { $0.stop() }
         panel.orderOut(nil)
     }
 
     private func mouseMoved() {
-        guard isShowing, let layout else { return }
-        if isPlaying {
-            let areStill = [cat, robot].allSatisfy { !$0.model.pose.isMoving }
-            guard areStill, [cat, robot].contains(where: { $0.isTouched(by: NSEvent.mouseLocation) }) else { return }
-            stopGames()
-            endPlay()
-            startGames(in: layout)
+        guard let layout else { return }
+        let mouse = NSEvent.mouseLocation
+        let areStill = players.allSatisfy { !$0.model.pose.isMoving }
+        if areStill, players.contains(where: { $0.isTouched(by: mouse) }) {
+            restartGames(in: layout)
         }
-        cat.mouseMoved(to: NSEvent.mouseLocation)
-        robot.mouseMoved(to: NSEvent.mouseLocation)
+        for pet in activePets where !players.contains(where: { $0 === pet }) {
+            pet.mouseMoved(to: mouse)
+        }
     }
 }

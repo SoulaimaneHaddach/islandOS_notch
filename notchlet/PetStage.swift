@@ -6,7 +6,7 @@ struct PetStage: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            ForEach(pets, id: \.kind) { pet in
+            ForEach(pets.filter(\.isVisible), id: \.kind) { pet in
                 PetView(model: pet)
             }
             BallView(ball: ball)
@@ -34,6 +34,7 @@ struct PetView: View {
                         .transition(.opacity)
                 }
             }
+            .shadow(color: .black.opacity(0.35), radius: 1)
             .animation(.easeInOut(duration: 0.25), value: model.pose)
             .offset(x: model.position, y: -model.jumpHeight)
     }
@@ -42,7 +43,8 @@ struct PetView: View {
     private var petBody: some View {
         let look = model.mouseDirection.map { $0 * side }
         switch model.kind {
-        case .cat: CatBody(pose: model.pose, look: look ?? 0.3)
+        case .orangeCat: CatBody(pose: model.pose, look: look ?? 0.3, colors: .orange)
+        case .whiteCat: CatBody(pose: model.pose, look: look ?? 0.3, colors: .white)
         case .robot: RobotBody(pose: model.pose, look: look ?? 0)
         }
     }
