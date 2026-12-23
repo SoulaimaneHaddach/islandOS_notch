@@ -1,4 +1,5 @@
 import AppKit
+import ImageIO
 
 enum MusicCommand: String {
     case playPause = "playpause"
@@ -8,6 +9,7 @@ enum MusicCommand: String {
 
 @MainActor
 enum MusicRemote {
+    private static let coverPixels = 320
     private static let session = URLSession(configuration: .ephemeral)
     private static var scripts: [String: NSAppleScript] = [:]
 
@@ -44,7 +46,7 @@ enum MusicRemote {
 
     private static func storedCover(in player: MusicPlayer) -> NSImage? {
         guard let data = run("raw data of artwork 1 of current track", in: player)?.data else { return nil }
-        return NSImage(data: data)
+        return smallCover(from: data)
     }
 
     private static func downloadedCover(from player: MusicPlayer) async -> NSImage? {
@@ -52,7 +54,17 @@ enum MusicRemote {
               let url = URL(string: link),
               player.canLoadCover(from: url),
               let (data, _) = try? await session.data(from: url) else { return nil }
-        return NSImage(data: data)
+        return smallCover(from: data)
+    }
+
+    private static func smallCover(from data: Data) -> NSImage? {
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceThumbnailMaxPixelSize: coverPixels
+        ]
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        return NSImage(cgImage: image, size: .zero)
     }
 
     @discardableResult
