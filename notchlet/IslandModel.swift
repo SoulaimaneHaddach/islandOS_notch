@@ -38,6 +38,10 @@ final class IslandModel {
         songNeighbor == .gitHub && gitHub != .off
     }
 
+    var showsShelf: Bool {
+        isDroppingFile || !files.isEmpty
+    }
+
     var canJoinMeeting: Bool {
         nextEvent?.canJoin(at: .now) == true
     }

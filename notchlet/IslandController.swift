@@ -51,6 +51,7 @@ final class IslandController {
             openSettings: openSettings,
             selectDay: { [weak self] day in self?.model.selectedDay = day },
             moveMonth: { [weak self] months in self?.moveMonth(by: months) },
+            showToday: { [weak self] in self?.showToday() },
             joinMeeting: { [weak self] event in self?.joinMeeting(event) },
             showPage: { [weak self] page in self?.showPage(page) },
             copyAgain: { [weak self] copied in self?.copyMonitor?.copy(copied.text) }
@@ -190,7 +191,7 @@ final class IslandController {
         layout?.page = model.page
         layout?.showsSong = model.song != nil
         layout?.showsMirror = model.isMirrorOpen
-        layout?.showsShelf = model.isDroppingFile || !model.files.isEmpty
+        layout?.showsShelf = model.showsShelf
         model.expandedSize = layout?.expandedSize ?? .zero
     }
 

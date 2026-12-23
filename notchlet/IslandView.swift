@@ -15,6 +15,7 @@ struct IslandView: View {
     let openSettings: () -> Void
     let selectDay: (Date) -> Void
     let moveMonth: (Int) -> Void
+    let showToday: () -> Void
     let joinMeeting: (CalendarEvent) -> Void
     let showPage: (IslandPage) -> Void
     let copyAgain: (CopiedText) -> Void
@@ -59,11 +60,11 @@ struct IslandView: View {
     }
 
     private var expandedContent: some View {
-        HStack(spacing: 0) {
+        HStack(alignment: .top, spacing: 0) {
             ForEach(model.pages, id: \.self) { page in
                 content(of: page)
                     .padding(.horizontal, 24)
-                    .frame(width: model.expandedSize.width, height: model.expandedSize.height - model.notchHeight)
+                    .frame(width: model.expandedSize.width, height: height(of: page))
                     .geometryGroup()
                     .allowsHitTesting(page == model.page)
                     .accessibilityHidden(page != model.page)
@@ -95,6 +96,10 @@ struct IslandView: View {
     private var pagesOffset: CGFloat {
         let index = model.pages.firstIndex(of: model.page) ?? 0
         return model.pageOffset - CGFloat(index) * model.expandedSize.width
+    }
+
+    private func height(of page: IslandPage) -> CGFloat {
+        IslandLayout.height(of: page, showsMirror: model.isMirrorOpen, showsShelf: model.showsShelf)
     }
 
     @ViewBuilder
@@ -129,7 +134,7 @@ struct IslandView: View {
                     songNeighbor
                 }
             }
-            if model.isDroppingFile || !model.files.isEmpty {
+            if model.showsShelf {
                 FileShelf(
                     files: model.files,
                     isDropping: model.isDroppingFile,
@@ -143,8 +148,8 @@ struct IslandView: View {
 
     @ViewBuilder
     private var songNeighbor: some View {
-        if model.canJoinMeeting {
-            calendar
+        if model.canJoinMeeting, let event = model.nextEvent {
+            SoonMeeting(event: event) { joinMeeting(event) }
         } else if model.showsGitHubAtHome {
             GitHubView(state: model.gitHub, isNextToSong: model.song != nil)
         } else {
@@ -163,6 +168,7 @@ struct IslandView: View {
             problem: model.calendarProblem,
             select: selectDay,
             moveMonth: moveMonth,
+            showToday: showToday,
             join: joinMeeting
         )
     }

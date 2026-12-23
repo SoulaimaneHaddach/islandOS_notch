@@ -6,44 +6,96 @@ struct CalendarPage: View {
     let problem: String?
     let select: (Date) -> Void
     let moveMonth: (Int) -> Void
+    let showToday: () -> Void
     let join: (CalendarEvent) -> Void
 
+    private var dayName: String {
+        let calendar = Calendar.current
+        if calendar.isDateInToday(selectedDay) { return "Today" }
+        if calendar.isDateInTomorrow(selectedDay) { return "Tomorrow" }
+        if calendar.isDateInYesterday(selectedDay) { return "Yesterday" }
+        return selectedDay.formatted(.dateTime.weekday(.wide))
+    }
+
     var body: some View {
-        HStack(spacing: 14) {
-            MonthGrid(month: month, selected: selectedDay, select: select)
-            VStack(spacing: 4) {
-                HStack(spacing: 0) {
-                    Text(selectedDay, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated))
-                        .lineLimit(1)
-                    Spacer(minLength: 4)
-                    monthButton("chevron.left", label: "Previous month", months: -1)
-                    monthButton("chevron.right", label: "Next month", months: 1)
+        HStack(spacing: 20) {
+            VStack(spacing: 0) {
+                monthTitle
+                ZStack {
+                    MonthGrid(month: month, selected: selectedDay, select: select)
+                        .id(month.start)
+                        .transition(.blurReplace)
                 }
-                .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                .frame(height: 18)
-                events
+            }
+            .frame(width: 182)
+            VStack(alignment: .leading, spacing: 7) {
+                dayTitle
+                ZStack(alignment: .top) {
+                    events
+                        .id(selectedDay)
+                        .transition(.blurReplace)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
         }
         .padding(.top, 2)
         .padding(.bottom, 12)
-        .animation(.snappy(duration: 0.25), value: selectedDay)
-        .animation(.snappy(duration: 0.25), value: month)
+        .animation(.snappy(duration: 0.3), value: selectedDay)
+        .animation(.snappy(duration: 0.3), value: month)
+    }
+
+    private var monthTitle: some View {
+        HStack(spacing: 0) {
+            Button(action: showToday) {
+                HStack(spacing: 5) {
+                    Text(month.start, format: .dateTime.month(.wide))
+                    Text(month.start, format: .dateTime.year())
+                        .foregroundStyle(.secondary)
+                }
+                .contentShape(Rectangle())
+            }
+            .help("Go to today")
+            Spacer(minLength: 0)
+            monthButton("chevron.left", label: "Previous month", months: -1)
+            monthButton("chevron.right", label: "Next month", months: 1)
+        }
+        .buttonStyle(.plain)
+        .font(.system(size: 13, weight: .bold, design: .rounded))
+        .lineLimit(1)
+        .padding(.leading, 6)
+        .frame(height: 20)
+    }
+
+    private var dayTitle: some View {
+        HStack(spacing: 5) {
+            Text(dayName)
+            Text(selectedDay, format: .dateTime.day().month(.abbreviated))
+                .foregroundStyle(.secondary)
+        }
+        .font(.system(size: 13, weight: .bold, design: .rounded))
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .frame(height: 20)
     }
 
     @ViewBuilder
     private var events: some View {
         let events = month.events(on: selectedDay)
         if problem != nil || events.isEmpty {
-            Text(problem ?? "Nothing planned")
-                .font(.system(.caption, design: .rounded, weight: .medium))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            VStack(spacing: 6) {
+                Image(systemName: problem == nil ? "checkmark.circle" : "hand.raised.fill")
+                    .font(.system(size: 20, weight: .medium))
+                Text(problem ?? "Nothing planned")
+                    .font(.system(.caption, design: .rounded, weight: .semibold))
+                    .multilineTextAlignment(.center)
+            }
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             ScrollView {
-                VStack(spacing: 4) {
+                VStack(spacing: 5) {
                     ForEach(Array(events.enumerated()), id: \.offset) { _, event in
-                        EventRow(event: event) { join(event) }
+                        EventCard(event: event) { join(event) }
                     }
                 }
             }
@@ -56,10 +108,9 @@ struct CalendarPage: View {
             Image(systemName: icon)
                 .font(.system(size: 10, weight: .bold))
                 .foregroundStyle(.secondary)
-                .frame(width: 20, height: 18)
+                .frame(width: 24, height: 20)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
         .help(label)
         .accessibilityLabel(label)
     }
