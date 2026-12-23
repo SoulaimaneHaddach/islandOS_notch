@@ -17,6 +17,7 @@ notchlet turns the notch into a small live space for music, a focus timer, files
 - **Music** from Spotify and Apple Music, with the album cover, a progress bar, and play, pause and skip buttons. The colors follow the album cover.
 - **Focus timer** with the countdown next to the notch. The default times are 15, 25 and 50 minutes, and you can change them. A 5 minute break starts after each session, and you can change it or turn it off.
 - **Focus history:** swipe to the last page to see your sessions today and in the last 7 days.
+- **GitHub squares:** type your GitHub username in the settings to see your green squares and how many days in a row you were active. They can also take the place of the focus timer next to the song.
 - **Next calendar event**, with a countdown in the 10 minutes before it starts and a Join button for Zoom, Google Meet, Teams, Webex and FaceTime links.
 - **File shelf:** drag files onto the notch, then drag them out into another app. Your original files stay where they are.
 - **Copied things:** swipe left on the island with two fingers to see the last 20 texts you copied. Click one to copy it again.
@@ -69,7 +70,7 @@ macOS asks for each permission when notchlet first needs it. If you say no, ever
 
 notchlet collects no data and runs in the macOS App Sandbox.
 
-- **Internet:** used only to download the album cover of the song playing in Spotify, from Spotify's image servers. Covers are not saved.
+- **Internet:** used only to download the album cover of the song playing in Spotify, from Spotify's image servers, and your GitHub squares from github.com if you typed a username. Nothing downloaded is saved.
 - **Camera:** on only while the mirror is open. Nothing is recorded, saved or sent.
 - **Calendar:** never changed, saved or sent anywhere. A meeting link opens only when you click Join.
 - **Files:** the shelf only remembers where your files are, and forgets them when you quit.
@@ -93,6 +94,7 @@ The project has no third-party libraries. It uses SwiftUI to draw, and AppKit fo
 | `AlbumColor`, `VividColor` | Find the strongest color in the album cover |
 | `FocusSession`, `FocusControls`, `BreakStepper` | The focus timer and the breaks |
 | `FocusHistory`, `FocusPage` | Count your sessions and show the last 7 days |
+| `GitHubMonitor`, `GitHubYear`, `GitHubView`, `GitHubSettings` | Read and show your public GitHub squares |
 | `CalendarMonitor`, `BatteryMonitor` | Read the calendar and the battery from macOS |
 | `MeetingLink` | Find the meeting link in an event |
 | `FileDragMonitor`, `FileDropView`, `FileShelf` | Catch files and keep them on the shelf |
