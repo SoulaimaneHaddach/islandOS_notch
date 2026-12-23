@@ -3,7 +3,6 @@ import SwiftUI
 struct IslandView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let model: IslandModel
-    let name = "soulaimane"
     let startFocus: (Int) -> Void
     let stopFocus: () -> Void
 
