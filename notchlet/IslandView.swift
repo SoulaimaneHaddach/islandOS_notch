@@ -49,7 +49,10 @@ struct IslandView: View {
 
     private var motion: Animation {
         if reduceMotion { return .easeInOut(duration: 0.2) }
-        return model.state == .collapsed ? .smooth(duration: 0.35) : .spring(duration: 0.5, bounce: 0.25)
+        switch model.state {
+        case .collapsed, .focus, .eventSoon, .music: return .smooth(duration: 0.35)
+        case .charging, .focusDone, .newSong, .expanded: return .spring(duration: 0.5, bounce: 0.25)
+        }
     }
 
     private var expandedContent: some View {
