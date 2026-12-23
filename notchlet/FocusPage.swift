@@ -1,7 +1,10 @@
 import SwiftUI
 
 struct FocusPage: View {
+    let session: FocusSession?
     let week: [FocusDay]
+    let start: (Int) -> Void
+    let stop: () -> Void
 
     private var today: Int {
         week.last?.sessions ?? 0
@@ -16,23 +19,26 @@ struct FocusPage: View {
     }
 
     var body: some View {
-        HStack(spacing: 20) {
-            BigNumber(
-                number: today,
-                color: .orange,
-                title: today == 1 ? "session today" : "sessions today",
-                subtitle: "\(total) in 7 days"
-            )
-            Spacer(minLength: 0)
-            HStack(spacing: 6) {
-                ForEach(week) { day in
-                    FocusBar(day: day, share: Double(day.sessions) / Double(most), isToday: day == week.last)
+        VStack(spacing: 8) {
+            FocusControls(session: session, start: start, stop: stop)
+            HStack(spacing: 20) {
+                BigNumber(
+                    number: today,
+                    color: .orange,
+                    title: today == 1 ? "session today" : "sessions today",
+                    subtitle: "\(total) in 7 days"
+                )
+                Spacer(minLength: 0)
+                HStack(spacing: 6) {
+                    ForEach(week) { day in
+                        FocusBar(day: day, share: Double(day.sessions) / Double(most), isToday: day == week.last)
+                    }
                 }
+                .frame(maxWidth: 260)
             }
-            .frame(maxWidth: 260)
         }
         .padding(.top, 2)
-        .padding(.bottom, 14)
+        .padding(.bottom, 12)
         .animation(.snappy, value: week)
     }
 }

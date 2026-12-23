@@ -1,23 +1,39 @@
 import EventKit
 import SwiftUI
 
+struct CalendarStatus {
+    let isAllowed: Bool
+    let next: CalendarEvent?
+    let month: [CalendarEvent]
+}
+
 @MainActor
 final class CalendarMonitor {
     private let store = EKEventStore()
     private let minutesToJoinLate = 5.0
-    private let onChange: (CalendarEvent?) -> Void
+    private let onChange: (CalendarStatus) -> Void
+    private var month = CalendarMonth()
+    private var isAllowed = false
     private var tasks: [Task<Void, Never>] = []
 
-    init(onChange: @escaping (CalendarEvent?) -> Void) {
+    init(onChange: @escaping (CalendarStatus) -> Void) {
         self.onChange = onChange
     }
 
     func start() {
         Task {
-            let isAllowed = (try? await store.requestFullAccessToEvents()) ?? false
-            guard isAllowed else { return }
-            watchCalendar()
+            isAllowed = (try? await store.requestFullAccessToEvents()) ?? false
+            if isAllowed {
+                watchCalendar()
+            } else {
+                update()
+            }
         }
+    }
+
+    func show(_ month: CalendarMonth) {
+        self.month = month
+        update()
     }
 
     private func watchCalendar() {
@@ -37,21 +53,33 @@ final class CalendarMonitor {
     }
 
     private func update() {
-        onChange(nextEvent(after: .now))
+        onChange(CalendarStatus(
+            isAllowed: isAllowed,
+            next: isAllowed ? nextEvent(after: .now) : nil,
+            month: isAllowed ? events(from: month.start, to: month.end).map(calendarEvent) : []
+        ))
+    }
+
+    private func events(from start: Date, to end: Date) -> [EKEvent] {
+        let predicate = store.predicateForEvents(withStart: start, end: end, calendars: nil)
+        return store.events(matching: predicate).filter { $0.status != .canceled && !isDeclined($0) }
     }
 
     private func nextEvent(after now: Date) -> CalendarEvent? {
-        let nextDay = now.addingTimeInterval(24 * 60 * 60)
-        let predicate = store.predicateForEvents(withStart: now, end: nextDay, calendars: nil)
-        let next = store.events(matching: predicate)
-            .filter { !$0.isAllDay && $0.status != .canceled && !isDeclined($0) && isNext($0, at: now) }
+        events(from: now, to: now.addingTimeInterval(24 * 60 * 60))
+            .filter { !$0.isAllDay && isNext($0, at: now) }
             .min { $0.startDate < $1.startDate }
-        guard let next else { return nil }
-        return CalendarEvent(
-            title: next.title ?? "Event",
-            start: next.startDate,
-            color: next.calendar.map { Color(cgColor: $0.cgColor) } ?? .red,
-            link: meetingLink(in: next)
+            .map(calendarEvent)
+    }
+
+    private func calendarEvent(_ event: EKEvent) -> CalendarEvent {
+        CalendarEvent(
+            title: event.title ?? "Event",
+            start: event.startDate,
+            end: event.endDate,
+            isAllDay: event.isAllDay,
+            color: event.calendar.map { Color(cgColor: $0.cgColor) } ?? .red,
+            link: meetingLink(in: event)
         )
     }
 

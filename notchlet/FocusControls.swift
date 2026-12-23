@@ -2,7 +2,6 @@ import SwiftUI
 
 struct FocusControls: View {
     let session: FocusSession?
-    let sessionsToday: Int
     let start: (Int) -> Void
     let stop: () -> Void
     @AppStorage(FocusLength.short.rawValue) private var shortMinutes = FocusLength.short.defaultMinutes
@@ -24,15 +23,7 @@ struct FocusControls: View {
                 .buttonStyle(RoundButtonStyle(tint: color))
                 .accessibilityLabel(session.isBreak ? "Stop the break" : "Stop focus")
             } else {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Focus")
-                    if sessionsToday > 0 {
-                        Text("\(sessionsToday) today")
-                            .font(.system(.caption2, design: .rounded, weight: .medium))
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .lineLimit(1)
+                Text("Focus")
                 Spacer()
                 Group {
                     startButton(minutes: shortMinutes)

@@ -17,7 +17,6 @@ struct SettingsView: View {
                 FocusLengthStepper("Second button", length: .medium)
                 FocusLengthStepper("Third button", length: .long)
                 BreakStepper()
-                SettingToggle("Focus history", setting: .focusHistory)
             }
             GitHubSettings()
             FriendSettings("First friend in the menu bar", friend: .first)

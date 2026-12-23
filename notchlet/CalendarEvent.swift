@@ -3,6 +3,8 @@ import SwiftUI
 struct CalendarEvent: Equatable {
     let title: String
     let start: Date
+    let end: Date
+    let isAllDay: Bool
     let color: Color
     let link: URL?
 
@@ -12,6 +14,10 @@ struct CalendarEvent: Equatable {
 
     func isSoon(at date: Date) -> Bool {
         minutesUntilStart(from: date) <= 10
+    }
+
+    func canJoin(at date: Date) -> Bool {
+        link != nil && !isAllDay && isSoon(at: date) && date < end
     }
 
     func isSame(as other: CalendarEvent?) -> Bool {

@@ -16,6 +16,9 @@ final class IslandModel {
     var focusWeek: [FocusDay] = []
     var isAwake = false
     var nextEvent: CalendarEvent?
+    var month = CalendarMonth()
+    var selectedDay = Calendar.current.startOfDay(for: .now)
+    var calendarProblem: String?
     var song: Song?
     var cover: NSImage?
     var coverColor: Color?
@@ -29,11 +32,13 @@ final class IslandModel {
     var copied: [CopiedText] = []
     var isCopyBlocked = false
     var gitHub = GitHubState.off
-    var songNeighbor = SongNeighbor.tools
+    var songNeighbor = SongNeighbor.focus
 
-    var isGitHubNextToSong: Bool {
-        guard songNeighbor == .gitHub, case .ready = gitHub else { return false }
-        let isMeetingSoon = nextEvent?.link != nil && nextEvent?.isSoon(at: .now) == true
-        return song != nil && !isMirrorOpen && !isMeetingSoon
+    var showsGitHubAtHome: Bool {
+        songNeighbor == .gitHub && gitHub != .off
+    }
+
+    var canJoinMeeting: Bool {
+        nextEvent?.canJoin(at: .now) == true
     }
 }

@@ -26,6 +26,8 @@ final class IslandController {
     private var settingsTask: Task<Void, Never>?
     private var latestEvent: CalendarEvent?
     private var joinedEvent: CalendarEvent?
+    private var monthEvents: [CalendarEvent] = []
+    private var isCalendarAllowed = true
     private var isMusicOn = false
     private var mood = PetMood.normal {
         didSet {
@@ -47,7 +49,9 @@ final class IslandController {
             moveFileDrag: { [weak self] in self?.updateHover() },
             removeFiles: { [weak self] files in self?.removeFiles(files) },
             openSettings: openSettings,
-            joinMeeting: { [weak self] in self?.joinMeeting() },
+            selectDay: { [weak self] day in self?.model.selectedDay = day },
+            moveMonth: { [weak self] months in self?.moveMonth(by: months) },
+            joinMeeting: { [weak self] event in self?.joinMeeting(event) },
             showPage: { [weak self] page in self?.showPage(page) },
             copyAgain: { [weak self] copied in self?.copyMonitor?.copy(copied.text) }
         ))
@@ -185,7 +189,6 @@ final class IslandController {
     private func updateExpandedSize() {
         layout?.page = model.page
         layout?.showsSong = model.song != nil
-        layout?.showsEvent = model.nextEvent != nil
         layout?.showsMirror = model.isMirrorOpen
         layout?.showsShelf = model.isDroppingFile || !model.files.isEmpty
         model.expandedSize = layout?.expandedSize ?? .zero
@@ -238,8 +241,8 @@ final class IslandController {
     }
 
     private func watchCalendar() {
-        let monitor = CalendarMonitor { [weak self] event in
-            self?.updateNextEvent(event)
+        let monitor = CalendarMonitor { [weak self] status in
+            self?.updateCalendar(status)
         }
         monitor.start()
         calendarMonitor = monitor
@@ -293,8 +296,8 @@ final class IslandController {
         }
         var pages = [IslandPage.home]
         if Setting.copied.isOn { pages.append(.copied) }
-        if Setting.focusHistory.isOn { pages.append(.focus) }
-        if model.gitHub != .off { pages.append(.gitHub) }
+        if model.gitHub != .off { pages.append(model.showsGitHubAtHome ? .focus : .gitHub) }
+        pages.append(.calendar)
         guard pages != model.pages else { return }
         model.pages = pages
         if !pages.contains(model.page) {
@@ -364,20 +367,43 @@ final class IslandController {
         MusicRemote.send(command, to: player)
     }
 
-    private func updateNextEvent(_ event: CalendarEvent?) {
-        latestEvent = event
+    private func updateCalendar(_ status: CalendarStatus) {
+        latestEvent = status.next
+        monthEvents = status.month
+        isCalendarAllowed = status.isAllowed
         showLatestEvent()
+    }
+
+    private func showMonth(_ month: CalendarMonth, day: Date) {
+        model.month = month
+        model.selectedDay = day
+        monthEvents = []
+        calendarMonitor?.show(month)
+    }
+
+    private func moveMonth(by months: Int) {
+        let month = model.month.month(after: months)
+        showMonth(month, day: month.contains(.now) ? Calendar.current.startOfDay(for: .now) : month.start)
+    }
+
+    private func showToday() {
+        showMonth(CalendarMonth(), day: Calendar.current.startOfDay(for: .now))
     }
 
     private func showLatestEvent() {
         let isJoined = latestEvent?.isSame(as: joinedEvent) == true
         model.nextEvent = Setting.events.isOn && !isJoined ? latestEvent : nil
-        updateExpandedSize()
+        model.month.events = Setting.events.isOn ? monthEvents : []
+        if !Setting.events.isOn {
+            model.calendarProblem = "Calendar events are off in the settings"
+        } else {
+            model.calendarProblem = isCalendarAllowed ? nil : "Allow notchlet in Privacy & Security > Calendars"
+        }
         settle()
     }
 
-    private func joinMeeting() {
-        guard let event = model.nextEvent, let link = event.link else { return }
+    private func joinMeeting(_ event: CalendarEvent) {
+        guard let link = event.link else { return }
         NSWorkspace.shared.open(link)
         joinedEvent = event
         showLatestEvent()
@@ -510,6 +536,7 @@ final class IslandController {
             removeMissingFiles()
             model.focusWeek = FocusHistory.lastWeek()
             gitHubMonitor?.update()
+            showToday()
             setState(.expanded)
             HoverFeel.play()
         } else if model.state == .expanded {

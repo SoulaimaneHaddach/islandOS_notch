@@ -3,8 +3,6 @@ import SwiftUI
 
 struct IslandView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @AppStorage(Setting.mirror.rawValue) private var showsMirrorButton = true
-    @AppStorage(Setting.keepAwake.rawValue) private var showsAwakeButton = true
     let model: IslandModel
     let cameraSession: AVCaptureSession
     let startFocus: (Int) -> Void
@@ -15,7 +13,9 @@ struct IslandView: View {
     let moveFileDrag: () -> Void
     let removeFiles: ([URL]) -> Void
     let openSettings: () -> Void
-    let joinMeeting: () -> Void
+    let selectDay: (Date) -> Void
+    let moveMonth: (Int) -> Void
+    let joinMeeting: (CalendarEvent) -> Void
     let showPage: (IslandPage) -> Void
     let copyAgain: (CopiedText) -> Void
 
@@ -74,19 +74,20 @@ struct IslandView: View {
         .frame(width: model.expandedSize.width, alignment: .leading)
         .padding(.top, model.notchHeight)
         .overlay(alignment: .topLeading) {
-            PageButtons(
-                pages: model.pages,
-                current: model.page,
-                isGitHubNextToSong: model.isGitHubNextToSong,
-                show: showPage
-            )
+            PageButtons(pages: model.pages, current: model.page, show: showPage)
                 .frame(height: model.notchHeight)
                 .padding(.leading, 14)
         }
         .overlay(alignment: .topTrailing) {
-            SettingsButton(open: openSettings)
-                .frame(height: model.notchHeight)
-                .padding(.trailing, 14)
+            CornerButtons(
+                isAwake: model.isAwake,
+                isMirrorOpen: model.isMirrorOpen,
+                toggleAwake: toggleAwake,
+                toggleMirror: toggleMirror,
+                openSettings: openSettings
+            )
+            .frame(height: model.notchHeight)
+            .padding(.trailing, 14)
         }
         .modifier(BlurIn(isVisible: model.state == .expanded))
     }
@@ -104,38 +105,29 @@ struct IslandView: View {
         case .copied:
             CopiedPage(copied: model.copied, isBlocked: model.isCopyBlocked, copy: copyAgain)
         case .focus:
-            FocusPage(week: model.focusWeek)
+            focus
+        case .calendar:
+            calendar
         case .gitHub:
-            if model.isGitHubNextToSong {
-                tools
-                    .frame(width: IslandLayout.toolsWidth)
-            } else {
-                GitHubView(state: model.gitHub, isNextToSong: false)
-            }
+            GitHubView(state: model.gitHub, isNextToSong: false)
         }
     }
 
     private var home: some View {
         VStack(spacing: 12) {
             HStack(spacing: 20) {
-                if let song = model.song {
-                    if model.isMirrorOpen {
-                        mirror
-                    } else {
-                        SongPanel(song: song, cover: model.cover, color: model.coverColor, send: sendMusicCommand)
-                    }
-                    divider(height: 74)
+                if model.isMirrorOpen {
+                    mirror
+                } else if let song = model.song {
+                    SongPanel(song: song, cover: model.cover, color: model.coverColor, send: sendMusicCommand)
                 }
-                if model.isGitHubNextToSong {
-                    GitHubView(state: model.gitHub, isNextToSong: true)
-                        .frame(width: IslandLayout.toolsWidth)
-                } else {
-                    tools
-                        .frame(width: model.song == nil ? nil : IslandLayout.toolsWidth)
+                if model.song != nil {
+                    divider
+                    songNeighbor
+                        .frame(width: IslandLayout.songNeighborWidth)
+                } else if !model.isMirrorOpen {
+                    songNeighbor
                 }
-            }
-            if model.isMirrorOpen, model.song == nil {
-                mirror
             }
             if model.isDroppingFile || !model.files.isEmpty {
                 FileShelf(
@@ -149,29 +141,30 @@ struct IslandView: View {
         }
     }
 
-    private var tools: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 10) {
-                FocusControls(
-                    session: model.focus,
-                    sessionsToday: model.focusWeek.last?.sessions ?? 0,
-                    start: startFocus,
-                    stop: stopFocus
-                )
-                if showsMirrorButton || showsAwakeButton {
-                    divider(height: 20)
-                }
-                if showsMirrorButton {
-                    MirrorButton(isOpen: model.isMirrorOpen, toggle: toggleMirror)
-                }
-                if showsAwakeButton {
-                    AwakeButton(isAwake: model.isAwake, toggle: toggleAwake)
-                }
-            }
-            if let event = model.nextEvent {
-                EventRow(event: event, join: joinMeeting)
-            }
+    @ViewBuilder
+    private var songNeighbor: some View {
+        if model.canJoinMeeting {
+            calendar
+        } else if model.showsGitHubAtHome {
+            GitHubView(state: model.gitHub, isNextToSong: model.song != nil)
+        } else {
+            focus
         }
+    }
+
+    private var focus: some View {
+        FocusPage(session: model.focus, week: model.focusWeek, start: startFocus, stop: stopFocus)
+    }
+
+    private var calendar: some View {
+        CalendarPage(
+            month: model.month,
+            selectedDay: model.selectedDay,
+            problem: model.calendarProblem,
+            select: selectDay,
+            moveMonth: moveMonth,
+            join: joinMeeting
+        )
     }
 
     private var mirror: some View {
@@ -179,10 +172,10 @@ struct IslandView: View {
             .transition(.opacity)
     }
 
-    private func divider(height: CGFloat) -> some View {
+    private var divider: some View {
         Capsule()
             .fill(.white.opacity(0.2))
-            .frame(width: 1, height: height)
+            .frame(width: 1, height: 74)
     }
 
     private var wideContent: some View {

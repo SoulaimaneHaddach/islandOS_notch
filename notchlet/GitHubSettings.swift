@@ -1,19 +1,19 @@
 import SwiftUI
 
 enum SongNeighbor: String {
-    case tools
+    case focus
     case gitHub
 
     static let key = "songNeighbor"
 
     static var saved: SongNeighbor {
-        UserDefaults.standard.string(forKey: key).flatMap(SongNeighbor.init(rawValue:)) ?? .tools
+        UserDefaults.standard.string(forKey: key).flatMap(SongNeighbor.init(rawValue:)) ?? .focus
     }
 }
 
 struct GitHubSettings: View {
     @AppStorage(GitHubName.key) private var name = ""
-    @AppStorage(SongNeighbor.key) private var neighbor = SongNeighbor.tools
+    @AppStorage(SongNeighbor.key) private var neighbor = SongNeighbor.focus
     @State private var draft = GitHubName.saved
     @FocusState private var isTyping: Bool
 
@@ -26,7 +26,7 @@ struct GitHubSettings: View {
                     if !isTyping { save() }
                 }
             Picker("Next to the song", selection: $neighbor) {
-                Text("Focus timer").tag(SongNeighbor.tools)
+                Text("Focus timer").tag(SongNeighbor.focus)
                 Text("GitHub squares").tag(SongNeighbor.gitHub)
             }
             .disabled(name.isEmpty)

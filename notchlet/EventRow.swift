@@ -6,27 +6,28 @@ struct EventRow: View {
 
     var body: some View {
         TimelineView(.everyMinute) { context in
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 Capsule()
                     .fill(event.color)
-                    .frame(width: 4, height: 18)
+                    .frame(width: 3, height: 14)
                 Text(event.title)
                     .lineLimit(1)
-                Spacer()
-                Text(event.start, format: .dateTime.hour().minute())
-                    .foregroundStyle(.secondary)
-                    .fixedSize()
-                if event.link != nil, event.isSoon(at: context.date) {
+                Spacer(minLength: 0)
+                if event.canJoin(at: context.date) {
                     Button("Join", action: join)
                         .buttonStyle(JoinButtonStyle())
+                } else if !event.isAllDay {
+                    Text(event.start, format: .dateTime.hour().minute())
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
                 }
             }
         }
-        .font(.subheadline.weight(.medium))
-        .padding(.leading, 12)
-        .padding(.trailing, event.link == nil ? 12 : 7)
-        .frame(height: 36)
-        .background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .font(.system(.caption, design: .rounded, weight: .medium))
+        .padding(.leading, 8)
+        .padding(.trailing, 5)
+        .frame(height: 26)
+        .background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 }
 
@@ -35,8 +36,8 @@ struct JoinButtonStyle: ButtonStyle {
         configuration.label
             .font(.system(.caption, design: .rounded, weight: .bold))
             .foregroundStyle(.black)
-            .padding(.horizontal, 11)
-            .frame(height: 24)
+            .padding(.horizontal, 8)
+            .frame(height: 18)
             .background(.green.opacity(configuration.isPressed ? 0.7 : 1), in: Capsule())
             .contentShape(Capsule())
             .fixedSize()

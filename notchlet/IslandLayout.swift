@@ -5,20 +5,17 @@ struct IslandLayout {
     static let musicWidthPerSide: CGFloat = 40
     static let expandedWidth: CGFloat = 400
     static let expandedMusicWidth: CGFloat = 660
-    static let toolsWidth: CGFloat = 298
+    static let songNeighborWidth: CGFloat = 298
     static let springMargin: CGFloat = 36
-    static let toolsHeight: CGFloat = 58
-    static let eventHeight: CGFloat = 48
-    static let musicHeight: CGFloat = 110
+    static let pageHeight: CGFloat = 110
     static let shelfHeight: CGFloat = 68
     static let mirrorHeight: CGFloat = 153
-    static let smallPageHeight: CGFloat = 77
+    static let mirrorPageHeight: CGFloat = 181
 
     let screenFrame: CGRect
     let notchSize: CGSize
     let notchCenterX: CGFloat
     var showsSong = false
-    var showsEvent = false
     var showsShelf = false
     var showsMirror = false
     var page = IslandPage.home
@@ -36,26 +33,24 @@ struct IslandLayout {
     }
 
     var expandedSize: CGSize {
-        let width = showsSong ? Self.expandedMusicWidth : max(Self.expandedWidth, wideSize.width)
-        let toolsHeight = Self.toolsHeight + (showsEvent ? Self.eventHeight : 0)
-        if page != .home {
-            let height = showsSong ? Self.musicHeight : max(toolsHeight, Self.smallPageHeight)
-            return CGSize(width: width, height: notchSize.height + height)
+        var size = CGSize(
+            width: showsSong ? Self.expandedMusicWidth : max(Self.expandedWidth, wideSize.width),
+            height: notchSize.height + Self.pageHeight
+        )
+        guard page == .home else { return size }
+        if showsMirror {
+            size.height = notchSize.height + Self.mirrorPageHeight
         }
-        let shelfHeight = showsShelf ? Self.shelfHeight : 0
-        if showsSong {
-            let songHeight = showsMirror ? Self.mirrorHeight + 28 : Self.musicHeight
-            return CGSize(width: width, height: notchSize.height + songHeight + shelfHeight)
+        if showsShelf {
+            size.height += Self.shelfHeight
         }
-        let mirrorHeight = showsMirror ? Self.mirrorHeight + 12 : 0
-        return CGSize(width: width, height: notchSize.height + toolsHeight + mirrorHeight + shelfHeight)
+        return size
     }
 
     var windowFrame: CGRect {
         frame(for: CGSize(
             width: Self.expandedMusicWidth + Self.springMargin * 2,
-            height: notchSize.height + Self.toolsHeight + Self.eventHeight + Self.mirrorHeight + 12
-                + Self.shelfHeight + Self.springMargin
+            height: notchSize.height + Self.mirrorPageHeight + Self.shelfHeight + Self.springMargin
         ))
     }
 

@@ -6,7 +6,6 @@ enum Setting: String, CaseIterable {
     case charging = "showsCharging"
     case fileShelf = "showsFileShelf"
     case copied = "keepsCopied"
-    case focusHistory = "showsFocusHistory"
     case mirror = "showsMirror"
     case keepAwake = "showsKeepAwake"
     case hoverFeel = "playsHoverFeel"
