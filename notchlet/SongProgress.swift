@@ -5,8 +5,8 @@ struct SongProgress: View {
     let color: Color
 
     var body: some View {
-        TimelineView(.periodic(from: song.updatedAt, by: 1)) { context in
-            let position = song.position(at: context.date)
+        EverySecond(start: song.updatedAt) { date in
+            let position = song.position(at: date)
             HStack(spacing: 8) {
                 Text(timeText(position))
                     .frame(width: 34, alignment: .leading)
