@@ -42,7 +42,7 @@ struct IslandLayout {
     private func size(for state: IslandState) -> CGSize {
         switch state {
         case .collapsed: collapsedSize
-        case .charging, .focus, .focusDone: wideSize
+        case .charging, .focus, .focusDone, .eventSoon: wideSize
         case .expanded: expandedSize
         }
     }

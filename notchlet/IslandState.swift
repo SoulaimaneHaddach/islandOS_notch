@@ -3,5 +3,6 @@ enum IslandState {
     case charging
     case focus
     case focusDone
+    case eventSoon
     case expanded
 }

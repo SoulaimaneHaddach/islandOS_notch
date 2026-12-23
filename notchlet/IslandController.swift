@@ -3,6 +3,7 @@ import SwiftUI
 
 @MainActor
 final class IslandController {
+    private let minutesBeforeEvent = 10
     private let model = IslandModel()
     private let panel = IslandPanel()
     private var layout: IslandLayout?
@@ -65,11 +66,18 @@ final class IslandController {
 
     private func watchCalendar() {
         let monitor = CalendarMonitor { [weak self] event in
-            self?.model.hasCalendarAccess = true
-            self?.model.nextEvent = event
+            self?.updateNextEvent(event)
         }
         monitor.start()
         calendarMonitor = monitor
+    }
+
+    private func updateNextEvent(_ event: CalendarEvent?) {
+        model.hasCalendarAccess = true
+        model.nextEvent = event
+        if [.collapsed, .focus, .eventSoon].contains(model.state) {
+            setState(restingState)
+        }
     }
 
     private func updateBattery(_ status: BatteryStatus?) {
@@ -114,7 +122,11 @@ final class IslandController {
     }
 
     private var restingState: IslandState {
-        model.focus == nil ? .collapsed : .focus
+        if model.focus != nil { return .focus }
+        if let event = model.nextEvent, event.minutesUntilStart(from: .now) <= minutesBeforeEvent {
+            return .eventSoon
+        }
+        return .collapsed
     }
 
     private func updateHover() {

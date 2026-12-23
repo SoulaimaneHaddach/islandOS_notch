@@ -10,7 +10,7 @@ struct IslandView: View {
     private var size: CGSize {
         switch model.state {
         case .collapsed: model.collapsedSize
-        case .charging, .focus, .focusDone: model.wideSize
+        case .charging, .focus, .focusDone, .eventSoon: model.wideSize
         case .expanded: model.expandedSize
         }
     }
@@ -87,15 +87,32 @@ struct IslandView: View {
                 Image(systemName: "checkmark.circle.fill")
                 Spacer()
                 Text("Done")
+            case .eventSoon:
+                Image(systemName: "calendar")
+                Spacer()
+                if let event = model.nextEvent {
+                    TimelineView(.everyMinute) { context in
+                        let minutes = event.minutesUntilStart(from: context.date)
+                        Text(minutes == 0 ? "now" : "\(minutes) min")
+                    }
+                }
             case .collapsed, .expanded:
                 EmptyView()
             }
         }
         .padding(.horizontal, 20)
         .font(.headline)
-        .foregroundStyle(model.state == .focus ? .orange : .green)
+        .foregroundStyle(wideColor)
         .frame(width: model.wideSize.width, height: model.notchHeight)
         .id(model.state)
         .transition(reduceMotion ? AnyTransition.opacity : AnyTransition(.blurReplace))
+    }
+
+    private var wideColor: Color {
+        switch model.state {
+        case .focus: .orange
+        case .eventSoon: model.nextEvent?.color ?? .white
+        default: .green
+        }
     }
 }

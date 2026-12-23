@@ -23,7 +23,8 @@ final class CalendarMonitor {
         let everyMinute = Task { [weak self] in
             while !Task.isCancelled {
                 self?.update()
-                try? await Task.sleep(for: .seconds(60))
+                let secondsIntoMinute = Date.now.timeIntervalSince1970.truncatingRemainder(dividingBy: 60)
+                try? await Task.sleep(for: .seconds(60 - secondsIntoMinute))
             }
         }
         let onCalendarEdit = Task { [weak self] in
