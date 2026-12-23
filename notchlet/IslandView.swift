@@ -29,16 +29,12 @@ struct IslandView: View {
         }
     }
 
-    private var cornerRadius: CGFloat {
-        model.state == .expanded ? 32 : 10
-    }
-
-    private var shape: UnevenRoundedRectangle {
-        UnevenRoundedRectangle(
-            bottomLeadingRadius: cornerRadius,
-            bottomTrailingRadius: cornerRadius,
-            style: .continuous
-        )
+    private var shape: IslandShape {
+        switch model.state {
+        case .collapsed: IslandShape(topRadius: 0, bottomRadius: 10)
+        case .charging, .focus, .focusDone, .eventSoon, .music: IslandShape(topRadius: 8, bottomRadius: 12)
+        case .expanded: IslandShape(topRadius: 18, bottomRadius: 36)
+        }
     }
 
     var body: some View {
