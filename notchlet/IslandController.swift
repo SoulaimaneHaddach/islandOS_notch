@@ -460,7 +460,7 @@ final class IslandController {
         showPage(.home)
         Task {
             let isReady = await camera.prepare()
-            guard model.state == .expanded, !model.isMirrorOpen else { return }
+            guard model.state == .expanded, model.page == .home, !model.isMirrorOpen else { return }
             if isReady { camera.start() }
             model.isCameraBlocked = !isReady
             model.isMirrorOpen = true
