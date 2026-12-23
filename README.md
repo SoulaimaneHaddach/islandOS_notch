@@ -24,7 +24,7 @@ notchlet turns the notch into a small live space for music, a focus timer, files
 
 **In the menu bar**
 
-- **Two friends** live next to the notch. Each one can be a cat or a robot, in any color you like. They walk, sleep, look at your mouse, play ball and chase each other. They run away if you touch them. You can also keep just one, or none.
+- **Two friends** live next to the notch. Each one can be a cat or a robot, in any color you like. They walk, sleep, look at your mouse, play ball and chase each other. They dance when a song plays, put on glasses and sit still during a focus session, and get tired when the battery is low. They run away if you touch them. You can also keep just one, or none.
 
 **Settings**
 
@@ -91,8 +91,8 @@ The project has no third-party libraries. It uses SwiftUI to draw, and AppKit fo
 | `FileDragMonitor`, `FileDropView`, `FileShelf` | Catch files and keep them on the shelf |
 | `MirrorCamera`, `MirrorView` | The camera mirror |
 | `KeepAwake` | Stops the Mac from going to sleep |
-| `Friend`, `Pet`, `PetGames`, `PetsController` | How your friends move, rest and play |
-| `CatBody`, `PetColors`, `RobotBody`, `Ball` | Drawings made in code, with no image files |
+| `Friend`, `Pet`, `PetGames`, `PetMood`, `PetsController` | How your friends move, rest, play and react |
+| `CatBody`, `PetBubble`, `PetColors`, `RobotBody`, `Ball` | Drawings made in code, with no image files |
 | `Setting`, `SettingsView`, `SettingsWindow` | The settings |
 
 ## License
