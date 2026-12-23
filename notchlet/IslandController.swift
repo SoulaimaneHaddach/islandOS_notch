@@ -40,7 +40,7 @@ final class IslandController {
     func start(openSettings: @escaping () -> Void) {
         let hostingView = IslandHostingView(rootView: IslandView(
             model: model,
-            cameraSession: camera.session,
+            cameraPreview: camera.preview,
             startFocus: { [weak self] minutes in self?.startFocus(minutes: minutes) },
             stopFocus: { [weak self] in self?.stopFocus() },
             toggleAwake: { [weak self] in self?.toggleAwake() },

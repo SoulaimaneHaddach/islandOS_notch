@@ -4,7 +4,7 @@ import SwiftUI
 struct IslandView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let model: IslandModel
-    let cameraSession: AVCaptureSession
+    let cameraPreview: AVCaptureVideoPreviewLayer
     let startFocus: (Int) -> Void
     let stopFocus: () -> Void
     let toggleAwake: () -> Void
@@ -174,7 +174,7 @@ struct IslandView: View {
     }
 
     private var mirror: some View {
-        MirrorView(session: cameraSession, isBlocked: model.isCameraBlocked)
+        MirrorView(preview: cameraPreview, isBlocked: model.isCameraBlocked)
             .transition(.opacity)
     }
 

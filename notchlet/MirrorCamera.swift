@@ -2,7 +2,8 @@ import AVFoundation
 
 @MainActor
 final class MirrorCamera {
-    let session = AVCaptureSession()
+    let preview = AVCaptureVideoPreviewLayer()
+    private let session = AVCaptureSession()
     private let queue = DispatchQueue(label: "notchlet.camera")
 
     func prepare() async -> Bool {
@@ -12,6 +13,7 @@ final class MirrorCamera {
               let input = try? AVCaptureDeviceInput(device: camera),
               session.canAddInput(input) else { return false }
         session.addInput(input)
+        connectPreview()
         return true
     }
 
@@ -24,6 +26,15 @@ final class MirrorCamera {
     func stop() {
         queue.async { [session] in
             session.stopRunning()
+        }
+    }
+
+    private func connectPreview() {
+        preview.session = session
+        preview.videoGravity = .resizeAspectFill
+        if let connection = preview.connection, connection.isVideoMirroringSupported {
+            connection.automaticallyAdjustsVideoMirroring = false
+            connection.isVideoMirrored = true
         }
     }
 }

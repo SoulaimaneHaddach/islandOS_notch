@@ -2,7 +2,7 @@ import AVFoundation
 import SwiftUI
 
 struct MirrorView: View {
-    let session: AVCaptureSession
+    let preview: AVCaptureVideoPreviewLayer
     let isBlocked: Bool
 
     private let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
@@ -16,7 +16,7 @@ struct MirrorView: View {
                     .multilineTextAlignment(.center)
                     .padding(20)
             } else {
-                CameraPicture(session: session)
+                CameraPicture(preview: preview)
             }
         }
         .frame(maxWidth: .infinity)
@@ -28,29 +28,34 @@ struct MirrorView: View {
 }
 
 struct CameraPicture: NSViewRepresentable {
-    let session: AVCaptureSession
+    let preview: AVCaptureVideoPreviewLayer
 
     func makeNSView(context: Context) -> CameraPictureView {
-        CameraPictureView(session: session)
+        CameraPictureView(preview: preview)
     }
 
     func updateNSView(_ view: CameraPictureView, context: Context) {}
 }
 
 final class CameraPictureView: NSView {
-    init(session: AVCaptureSession) {
+    private let preview: AVCaptureVideoPreviewLayer
+
+    init(preview: AVCaptureVideoPreviewLayer) {
+        self.preview = preview
         super.init(frame: .zero)
-        let preview = AVCaptureVideoPreviewLayer(session: session)
-        preview.videoGravity = .resizeAspectFill
-        if let connection = preview.connection, connection.isVideoMirroringSupported {
-            connection.automaticallyAdjustsVideoMirroring = false
-            connection.isVideoMirrored = true
-        }
-        layer = preview
         wantsLayer = true
+        layer?.addSublayer(preview)
     }
 
     required init?(coder: NSCoder) {
         nil
+    }
+
+    override func layout() {
+        super.layout()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        preview.frame = bounds
+        CATransaction.commit()
     }
 }
