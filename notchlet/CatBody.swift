@@ -1,22 +1,35 @@
 import SwiftUI
 
 struct CatBody: View {
-    let isWalking: Bool
+    let pose: CatPose
+    let look: Double
 
     private let fur = Color(red: 0.96, green: 0.64, blue: 0.29)
     private let darkFur = Color(red: 0.85, green: 0.51, blue: 0.18)
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            if isWalking {
+            switch pose {
+            case .walking, .running:
                 TimelineView(.animation(minimumInterval: 1.0 / 24)) { context in
-                    let step = context.date.timeIntervalSinceReferenceDate * 18
+                    let step = context.date.timeIntervalSinceReferenceDate * (pose == .running ? 34 : 18)
                     Canvas { context, _ in drawWalking(in: context, step: step) }
                 }
                 face(x: 20.5, y: 2.5, look: 0.6)
-            } else {
+            case .sitting:
                 Canvas { context, _ in drawSitting(in: context) }
-                face(x: 10.5, y: -0.5, look: 0.3)
+                face(x: 10.5, y: -0.5, look: look)
+            case .sleeping:
+                Canvas { context, _ in drawLying(in: context) }
+                face(x: 18.5, y: 11.2, look: nil)
+                Canvas { context, _ in drawSleepingTail(in: context) }
+            case .licking:
+                Canvas { context, _ in drawSitting(in: context) }
+                face(x: 10.5, y: -0.5, look: nil)
+                TimelineView(.animation(minimumInterval: 1.0 / 24)) { context in
+                    let step = context.date.timeIntervalSinceReferenceDate * 7
+                    Canvas { context, _ in drawPaw(in: context, step: step) }
+                }
             }
         }
         .frame(width: 40, height: 26)
@@ -56,6 +69,39 @@ struct CatBody: View {
             drawLine(in: context, color: darkFur, width: 1.2, from: (10.2, y), bend: (11.5, y), to: (12.8, y))
         }
         drawLine(in: context, color: darkFur, width: 0.8, from: (21, 21), bend: (21, 23), to: (21, 25.5))
+    }
+
+    private func drawLying(in context: GraphicsContext) {
+        let back = Path { path in
+            path.move(to: CGPoint(x: 5, y: 25.8))
+            path.addCurve(to: CGPoint(x: 30, y: 17), control1: CGPoint(x: 2, y: 13), control2: CGPoint(x: 22, y: 11))
+            path.addLine(to: CGPoint(x: 33, y: 25.8))
+            path.closeSubpath()
+        }
+        context.fill(back, with: .color(fur))
+        for x in [11, 14.5, 18] {
+            drawLine(in: context, color: darkFur, width: 1.2, from: (x, 15.2), bend: (x, 16.5), to: (x, 18))
+        }
+    }
+
+    private func drawSleepingTail(in context: GraphicsContext) {
+        drawOutlinedLine(in: context, from: (5.5, 23), bend: (8, 25.6), to: (19, 24.6))
+    }
+
+    private func drawPaw(in context: GraphicsContext, step: Double) {
+        drawOutlinedLine(in: context, from: (24, 20.5), bend: (28.5, 18.5), to: (23.5, 12.8 + sin(step) * 1.3))
+        let tongue = CGRect(x: 19.5, y: 11, width: 2.2, height: 1.6)
+        context.fill(Path(ellipseIn: tongue), with: .color(Color(red: 1, green: 0.44, blue: 0.54)))
+    }
+
+    private func drawOutlinedLine(
+        in context: GraphicsContext,
+        from start: (x: Double, y: Double),
+        bend: (x: Double, y: Double),
+        to end: (x: Double, y: Double)
+    ) {
+        drawLine(in: context, color: darkFur, width: 3.6, from: start, bend: bend, to: end)
+        drawLine(in: context, color: fur, width: 2.6, from: start, bend: bend, to: end)
     }
 
     private func drawLeg(in context: GraphicsContext, color: Color, x: Double, step: Double) {
