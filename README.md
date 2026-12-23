@@ -1,6 +1,6 @@
 # notchlet
 
-A Dynamic Island for the MacBook notch, built in Swift. It comes with a cat and a robot.
+A Dynamic Island for the MacBook notch, built in Swift. It comes with two cats and a robot.
 
 notchlet turns the notch into a small live space for music, a focus timer, files and more, inspired by the Dynamic Island on iPhone. Move your mouse over the notch and the island grows. Move away and it shrinks back.
 
@@ -18,7 +18,7 @@ notchlet turns the notch into a small live space for music, a focus timer, files
 
 **In the menu bar**
 
-- **A cat and a robot** live next to the notch. They walk, sleep, look at your mouse, play ball and chase each other. They run away if you touch them.
+- **An orange cat, a white cat and a robot** live next to the notch. They walk, sleep, look at your mouse, play ball and chase each other. They run away if you touch them. You choose who shows up.
 
 **Settings**
 
@@ -64,7 +64,7 @@ notchlet collects no data and runs in the macOS App Sandbox.
 - **Camera:** on only while the mirror is open. Nothing is recorded, saved or sent.
 - **Calendar:** never changed, saved or sent anywhere.
 - **Files:** the shelf only remembers where your files are, and forgets them when you quit.
-- **Mouse position:** used only to open the island and to let the cat and the robot see your mouse. It is not saved.
+- **Mouse position:** used only to open the island and to let the cats and the robot see your mouse. It is not saved.
 
 ## How it works
 
@@ -85,6 +85,6 @@ The project has no third-party libraries. It uses SwiftUI to draw, and AppKit fo
 | `FileDragMonitor`, `FileDropView`, `FileShelf` | Catch files and keep them on the shelf |
 | `MirrorCamera`, `MirrorView` | The camera mirror |
 | `KeepAwake` | Stops the Mac from going to sleep |
-| `Pet`, `PetGames`, `PetsController` | How the cat and the robot move, rest and play |
-| `CatBody`, `RobotBody`, `Ball` | Drawings made in code, with no image files |
+| `Pet`, `PetGames`, `PetsController` | How the cats and the robot move, rest and play |
+| `CatBody`, `CatColors`, `RobotBody`, `Ball` | Drawings made in code, with no image files |
 | `Setting`, `SettingsView`, `SettingsWindow` | The settings |
