@@ -6,6 +6,7 @@ final class PetsController {
     static let distanceFromNotch = 80.0...170.0
     private let pets = [Pet(friend: .first), Pet(friend: .second)]
     private var isPlaying = false
+    private var mood = PetMood.normal
     private let ball = BallModel()
     private let panel = PetPanel()
     private var layout: IslandLayout?
@@ -30,6 +31,11 @@ final class PetsController {
                 self?.update()
             }
         }
+    }
+
+    func setMood(_ mood: PetMood) {
+        self.mood = mood
+        pets.forEach { $0.setMood(mood, isPlaying: isPlaying) }
     }
 
     func moveToNotch() {
@@ -95,9 +101,7 @@ final class PetsController {
 
     private func beginPlay() -> Bool {
         let areReady = pets.allSatisfy { $0.isActive && !$0.model.pose.isMoving && $0.model.pose != .sleeping }
-        guard areReady,
-              !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
-              !ProcessInfo.processInfo.isLowPowerModeEnabled else { return false }
+        guard areReady, mood.isActive, !Pet.isSavingPower else { return false }
         isPlaying = true
         pets.forEach { $0.beginPlay() }
         return true

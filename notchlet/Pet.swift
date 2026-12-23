@@ -6,9 +6,14 @@ final class Pet {
     let model: PetModel
     weak var friend: Pet?
     var islandWidth: () -> Double = { 0 }
+    private var mood = PetMood.normal
     private let hiddenDepth = 24.0
     private var layout: IslandLayout?
     private var lifeTask: Task<Void, Never>?
+
+    static var isSavingPower: Bool {
+        ProcessInfo.processInfo.isLowPowerModeEnabled || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+    }
 
     var isActive: Bool {
         layout != nil
@@ -30,6 +35,12 @@ final class Pet {
         lifeTask?.cancel()
         model.pose = .sitting
         layout = nil
+    }
+
+    func setMood(_ mood: PetMood, isPlaying: Bool) {
+        self.mood = mood
+        guard let layout, !isPlaying, !model.pose.isMoving else { return }
+        startLife(in: layout, isScared: false)
     }
 
     func beginPlay() {
@@ -98,6 +109,23 @@ final class Pet {
     }
 
     private func rest() async {
+        switch mood {
+        case .normal:
+            await relax()
+        case .dancing:
+            if !Self.isSavingPower {
+                await stay(.dancing, seconds: 6...10)
+            }
+            await stay(.sitting, seconds: 15...30)
+        case .focusing:
+            await stay(.focusing, seconds: 60...120)
+        case .tired:
+            await stay(.tired, seconds: 15...30)
+            await stay(.sleeping, seconds: 60...180)
+        }
+    }
+
+    private func relax() async {
         await stay(.sitting, seconds: 12...30)
         switch Int.random(in: 0..<3) {
         case 0:
@@ -119,7 +147,7 @@ final class Pet {
 
     private func move(in layout: IslandLayout, pose: PetPose) async {
         guard !Task.isCancelled, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
-        guard pose == .running || !ProcessInfo.processInfo.isLowPowerModeEnabled else { return }
+        guard pose == .running || (mood.isActive && !Self.isSavingPower) else { return }
         let changesSide = pose == .running || Double.random(in: 0..<1) < 0.35
         let isGoingLeft = (model.position < 0) != changesSide
         let target = freeSpot(in: layout, side: isGoingLeft ? -1 : 1)

@@ -18,6 +18,9 @@ struct SettingsView: View {
             }
             FriendSettings("First friend in the menu bar", friend: .first)
             FriendSettings("Second friend in the menu bar", friend: .second)
+            Section {
+                SettingToggle("Friends react to music, focus and battery", setting: .reactions)
+            }
             Section("General") {
                 SettingToggle("Click feel when the island opens", setting: .hoverFeel)
                 LoginToggle()

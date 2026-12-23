@@ -3,6 +3,7 @@ import SwiftUI
 
 @MainActor
 final class IslandController {
+    var onMoodChange: (PetMood) -> Void = { _ in }
     private let minutesBeforeEvent = 10
     private let model = IslandModel()
     private let panel = IslandPanel()
@@ -21,6 +22,13 @@ final class IslandController {
     private var settingsTask: Task<Void, Never>?
     private var latestEvent: CalendarEvent?
     private var isMusicOn = false
+    private var mood = PetMood.normal {
+        didSet {
+            if mood != oldValue {
+                onMoodChange(mood)
+            }
+        }
+    }
 
     func start(openSettings: @escaping () -> Void) {
         let hostingView = IslandHostingView(rootView: IslandView(
@@ -183,6 +191,7 @@ final class IslandController {
         if !Setting.keepAwake.isOn, model.isAwake {
             toggleAwake()
         }
+        updateMood()
     }
 
     private func showPlayingSong() {
@@ -207,6 +216,7 @@ final class IslandController {
         updateExpandedSize()
         loadCover(for: song)
         settle()
+        updateMood()
     }
 
     private func startPosition(of song: Song) -> TimeInterval {
@@ -266,6 +276,7 @@ final class IslandController {
     private func updateBattery(_ status: BatteryStatus?) {
         let wasUnplugged = model.battery?.isPluggedIn == false
         model.battery = status
+        updateMood()
         if Setting.charging.isOn, wasUnplugged, status?.isPluggedIn == true {
             showBriefly(.charging, seconds: 3)
         }
@@ -274,6 +285,7 @@ final class IslandController {
     private func startFocus(minutes: Int) {
         let duration = minutes * 60
         model.focus = FocusSession(start: .now, end: .now + TimeInterval(duration))
+        updateMood()
         focusTask?.cancel()
         focusTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(duration))
@@ -285,6 +297,7 @@ final class IslandController {
     private func stopFocus() {
         focusTask?.cancel()
         model.focus = nil
+        updateMood()
     }
 
     private func toggleAwake() {
@@ -316,6 +329,7 @@ final class IslandController {
 
     private func finishFocus() {
         model.focus = nil
+        updateMood()
         NSSound(named: "Glass")?.play()
         showBriefly(.focusDone, seconds: 5)
     }
@@ -329,6 +343,18 @@ final class IslandController {
             guard !Task.isCancelled, let self, self.model.state == state else { return }
             self.setState(self.restingState)
         }
+    }
+
+    private func updateMood() {
+        guard Setting.reactions.isOn else {
+            mood = .normal
+            return
+        }
+        mood = PetMood(
+            isFocusing: model.focus != nil,
+            battery: model.battery,
+            isMusicPlaying: model.song?.isPlaying == true
+        )
     }
 
     var restingWidth: Double {

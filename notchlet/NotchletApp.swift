@@ -27,9 +27,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let island = IslandController()
+        let pets = PetsController()
+        island.onMoodChange = { [weak pets] mood in pets?.setMood(mood) }
         island.start { [weak self] in self?.settings.show() }
         self.island = island
-        let pets = PetsController()
         pets.start { [weak island] in island?.restingWidth ?? 0 }
         self.pets = pets
     }

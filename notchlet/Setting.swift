@@ -8,6 +8,7 @@ enum Setting: String, CaseIterable {
     case mirror = "showsMirror"
     case keepAwake = "showsKeepAwake"
     case hoverFeel = "playsHoverFeel"
+    case reactions = "friendsReact"
 
     var isOn: Bool {
         UserDefaults.standard.object(forKey: rawValue) as? Bool ?? true
