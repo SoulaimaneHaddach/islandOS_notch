@@ -42,6 +42,7 @@ final class IslandController {
         }
         var newLayout = IslandLayout(screen: screen)
         newLayout.showsSong = model.song != nil
+        newLayout.showsEvent = model.nextEvent != nil
         layout = newLayout
         model.collapsedSize = newLayout.collapsedSize
         model.wideSize = newLayout.wideSize
@@ -132,8 +133,9 @@ final class IslandController {
     }
 
     private func updateNextEvent(_ event: CalendarEvent?) {
-        model.hasCalendarAccess = true
         model.nextEvent = event
+        layout?.showsEvent = event != nil
+        model.expandedSize = layout?.expandedSize ?? .zero
         settle()
     }
 

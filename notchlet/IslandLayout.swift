@@ -8,13 +8,15 @@ struct IslandLayout {
     static let songContentHeight: CGFloat = 52
     static let expandedWidth: CGFloat = 380
     static let springMargin: CGFloat = 16
-    static let expandedContentHeight: CGFloat = 106
+    static let expandedContentHeight: CGFloat = 58
+    static let eventHeight: CGFloat = 48
     static let musicControlsHeight: CGFloat = 50
 
     let screenFrame: CGRect
     let notchSize: CGSize
     let notchCenterX: CGFloat
     var showsSong = false
+    var showsEvent = false
 
     var collapsedSize: CGSize {
         CGSize(width: notchSize.width + Self.extraWidthPerSide * 2, height: notchSize.height)
@@ -35,14 +37,17 @@ struct IslandLayout {
     var expandedSize: CGSize {
         CGSize(
             width: max(Self.expandedWidth, songSize.width),
-            height: notchSize.height + Self.expandedContentHeight + (showsSong ? Self.musicControlsHeight : 0)
+            height: notchSize.height + Self.expandedContentHeight
+                + (showsSong ? Self.musicControlsHeight : 0)
+                + (showsEvent ? Self.eventHeight : 0)
         )
     }
 
     var windowFrame: CGRect {
         frame(for: CGSize(
             width: expandedSize.width + Self.springMargin * 2,
-            height: notchSize.height + Self.expandedContentHeight + Self.musicControlsHeight + Self.springMargin
+            height: notchSize.height + Self.expandedContentHeight + Self.musicControlsHeight
+                + Self.eventHeight + Self.springMargin
         ))
     }
 
