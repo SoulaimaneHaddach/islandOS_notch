@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct CatBody: View {
-    let pose: CatPose
+    let pose: PetPose
     let look: Double
 
     private let fur = Color(red: 0.96, green: 0.64, blue: 0.29)
@@ -23,7 +23,7 @@ struct CatBody: View {
                 Canvas { context, _ in drawLying(in: context) }
                 face(x: 18.5, y: 11.2, look: nil)
                 Canvas { context, _ in drawSleepingTail(in: context) }
-            case .licking:
+            case .busy:
                 Canvas { context, _ in drawSitting(in: context) }
                 face(x: 10.5, y: -0.5, look: nil)
                 TimelineView(.animation(minimumInterval: 1.0 / 24)) { context in

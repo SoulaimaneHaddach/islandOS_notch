@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum CatSetting {
+enum PetSetting {
     static let key = "showsSleepyCat"
 
     static var isOn: Bool {
@@ -8,10 +8,10 @@ enum CatSetting {
     }
 }
 
-struct CatToggle: View {
-    @AppStorage(CatSetting.key) private var isOn = true
+struct PetToggle: View {
+    @AppStorage(PetSetting.key) private var isOn = true
 
     var body: some View {
-        Toggle("Sleepy cat", isOn: $isOn)
+        Toggle("Cat and robot", isOn: $isOn)
     }
 }

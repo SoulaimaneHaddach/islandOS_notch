@@ -1,6 +1,6 @@
 import AppKit
 
-final class CatPanel: NSPanel {
+final class PetPanel: NSPanel {
     init() {
         super.init(
             contentRect: .zero,

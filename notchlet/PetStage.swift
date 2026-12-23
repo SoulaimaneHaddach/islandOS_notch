@@ -1,0 +1,47 @@
+import SwiftUI
+
+struct PetStage: View {
+    let pets: [PetModel]
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            ForEach(pets, id: \.kind) { pet in
+                PetView(model: pet)
+            }
+        }
+        .padding(.bottom, 2)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .ignoresSafeArea()
+    }
+}
+
+struct PetView: View {
+    let model: PetModel
+
+    private var side: Double {
+        model.isFacingLeft ? -1 : 1
+    }
+
+    var body: some View {
+        petBody
+            .scaleEffect(x: side)
+            .overlay(alignment: .top) {
+                if model.pose == .sleeping {
+                    SleepLetters()
+                        .offset(x: 13 * side)
+                        .transition(.opacity)
+                }
+            }
+            .animation(.easeInOut(duration: 0.25), value: model.pose)
+            .offset(x: model.position)
+    }
+
+    @ViewBuilder
+    private var petBody: some View {
+        let look = model.mouseDirection.map { $0 * side }
+        switch model.kind {
+        case .cat: CatBody(pose: model.pose, look: look ?? 0.3)
+        case .robot: RobotBody(pose: model.pose, look: look ?? 0)
+        }
+    }
+}
