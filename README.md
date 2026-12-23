@@ -52,6 +52,14 @@ open -a Xcode notchlet.xcodeproj
 
 Press **⌘R** in Xcode, then move your mouse onto the notch.
 
+To use it every day without Xcode, put it in your Applications folder:
+
+```bash
+./install.sh
+```
+
+Run the same command again after you change the code or pull a new version.
+
 notchlet has no Dock icon. Click the gear inside the island to open the settings, or the capsule icon in the menu bar to open them or to quit.
 
 ### Permissions
