@@ -10,6 +10,8 @@ final class IslandController {
     private var mouseMonitors: [Any] = []
     private var batteryMonitor: BatteryMonitor?
     private var calendarMonitor: CalendarMonitor?
+    private var musicMonitor: MusicMonitor?
+    private var lastShownSong: Song?
     private var briefTask: Task<Void, Never>?
     private var focusTask: Task<Void, Never>?
 
@@ -26,6 +28,7 @@ final class IslandController {
         watchMouse()
         watchBattery()
         watchCalendar()
+        watchMusic()
     }
 
     func moveToNotch() {
@@ -38,6 +41,7 @@ final class IslandController {
         layout = newLayout
         model.collapsedSize = newLayout.collapsedSize
         model.wideSize = newLayout.wideSize
+        model.songSize = newLayout.songSize
         model.expandedSize = newLayout.expandedSize
         model.notchHeight = newLayout.notchSize.height
         panel.setFrame(newLayout.windowFrame, display: true)
@@ -70,6 +74,23 @@ final class IslandController {
         }
         monitor.start()
         calendarMonitor = monitor
+    }
+
+    private func watchMusic() {
+        let monitor = MusicMonitor { [weak self] player, song in
+            self?.updateSong(song, from: player)
+        }
+        monitor.start()
+        musicMonitor = monitor
+    }
+
+    private func updateSong(_ song: Song?, from player: MusicPlayer) {
+        guard song?.isPlaying == true || model.song?.player == player else { return }
+        model.song = song
+        if let song, song.isPlaying, !song.isSameTrack(as: lastShownSong) {
+            lastShownSong = song
+            showBriefly(.newSong, seconds: 4)
+        }
     }
 
     private func updateNextEvent(_ event: CalendarEvent?) {

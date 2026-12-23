@@ -4,5 +4,6 @@ enum IslandState {
     case focus
     case focusDone
     case eventSoon
+    case newSong
     case expanded
 }
