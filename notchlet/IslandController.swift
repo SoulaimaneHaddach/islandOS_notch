@@ -388,7 +388,13 @@ final class IslandController {
     }
 
     private func showToday() {
-        showMonth(CalendarMonth(), day: Calendar.current.startOfDay(for: .now))
+        let month = CalendarMonth()
+        let today = Calendar.current.startOfDay(for: .now)
+        if model.month.start == month.start {
+            model.selectedDay = today
+        } else {
+            showMonth(month, day: today)
+        }
     }
 
     private func showLatestEvent() {

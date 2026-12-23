@@ -13,6 +13,7 @@ final class CalendarMonitor {
     private let minutesToJoinLate = 5.0
     private let onChange: (CalendarStatus) -> Void
     private var month = CalendarMonth()
+    private var monthEvents: [CalendarEvent] = []
     private var isAllowed = false
     private var tasks: [Task<Void, Never>] = []
 
@@ -23,40 +24,44 @@ final class CalendarMonitor {
     func start() {
         Task {
             isAllowed = (try? await store.requestFullAccessToEvents()) ?? false
+            loadMonth()
             if isAllowed {
                 watchCalendar()
-            } else {
-                update()
             }
         }
     }
 
     func show(_ month: CalendarMonth) {
         self.month = month
-        update()
+        loadMonth()
     }
 
     private func watchCalendar() {
         let everyMinute = Task { [weak self] in
             while !Task.isCancelled {
-                self?.update()
                 let secondsIntoMinute = Date.now.timeIntervalSince1970.truncatingRemainder(dividingBy: 60)
                 try? await Task.sleep(for: .seconds(60 - secondsIntoMinute))
+                self?.update()
             }
         }
         let onCalendarEdit = Task { [weak self] in
             for await _ in NotificationCenter.default.notifications(named: .EKEventStoreChanged) {
-                self?.update()
+                self?.loadMonth()
             }
         }
         tasks = [everyMinute, onCalendarEdit]
+    }
+
+    private func loadMonth() {
+        monthEvents = isAllowed ? events(from: month.start, to: month.end).map(calendarEvent) : []
+        update()
     }
 
     private func update() {
         onChange(CalendarStatus(
             isAllowed: isAllowed,
             next: isAllowed ? nextEvent(after: .now) : nil,
-            month: isAllowed ? events(from: month.start, to: month.end).map(calendarEvent) : []
+            month: monthEvents
         ))
     }
 
