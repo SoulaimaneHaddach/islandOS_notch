@@ -281,6 +281,14 @@ final class IslandController {
         }
     }
 
+    var restingWidth: Double {
+        switch restingState {
+        case .music: model.musicSize.width
+        case .focus, .eventSoon: model.wideSize.width
+        default: model.collapsedSize.width
+        }
+    }
+
     private var restingState: IslandState {
         if model.focus != nil { return .focus }
         if let event = model.nextEvent, event.minutesUntilStart(from: .now) <= minutesBeforeEvent {

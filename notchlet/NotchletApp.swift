@@ -27,7 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         island.start()
         self.island = island
         let pets = PetsController()
-        pets.start()
+        pets.start { [weak island] in island?.restingWidth ?? 0 }
         self.pets = pets
     }
 

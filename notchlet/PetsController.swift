@@ -12,9 +12,11 @@ final class PetsController {
     private var mouseMonitor: Any?
     private var settingTask: Task<Void, Never>?
 
-    func start() {
+    func start(islandWidth: @escaping () -> Double) {
         cat.friend = robot
         robot.friend = cat
+        cat.islandWidth = islandWidth
+        robot.islandWidth = islandWidth
         let hostingView = NSHostingView(rootView: PetStage(pets: [robot.model, cat.model]))
         hostingView.sizingOptions = []
         hostingView.safeAreaRegions = []

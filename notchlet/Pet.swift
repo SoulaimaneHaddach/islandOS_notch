@@ -5,6 +5,9 @@ import SwiftUI
 final class Pet {
     let model: PetModel
     weak var friend: Pet?
+    var islandWidth: () -> Double = { 0 }
+    private let hiddenDepth = 24.0
+    private let peekDepth = 2.0
     private let walkingSpeed: Double
     private let runningSpeed: Double
     private let startSide: Double
@@ -88,16 +91,35 @@ final class Pet {
         let changesSide = pose == .running || Double.random(in: 0..<1) < 0.35
         let isGoingLeft = (model.position < 0) != changesSide
         let target = freeSpot(in: layout, side: isGoingLeft ? -1 : 1)
-        let seconds = abs(target - model.position) / (pose == .running ? runningSpeed : walkingSpeed)
+        let speed = pose == .running ? runningSpeed : walkingSpeed
         model.mouseDirection = nil
         model.isFacingLeft = target < model.position
         model.pose = pose
+        if changesSide {
+            await passBehindIsland(toLeft: isGoingLeft, speed: speed)
+        }
+        await go(to: target, speed: speed)
+        guard !Task.isCancelled else { return }
+        model.pose = .sitting
+    }
+
+    private func passBehindIsland(toLeft isGoingLeft: Bool, speed: Double) async {
+        let exit: Double = isGoingLeft ? -1 : 1
+        let edge = islandWidth() / 2
+        await go(to: -exit * (edge - hiddenDepth), speed: speed)
+        await go(to: exit * (edge - hiddenDepth), speed: 400)
+        await go(to: exit * (edge - peekDepth), speed: speed)
+        guard !Task.isCancelled else { return }
+        try? await Task.sleep(for: .seconds(speed == runningSpeed ? 0.3 : 1))
+    }
+
+    private func go(to target: Double, speed: Double) async {
+        guard !Task.isCancelled else { return }
+        let seconds = abs(target - model.position) / speed
         withAnimation(.linear(duration: seconds)) {
             model.position = target
         }
         try? await Task.sleep(for: .seconds(seconds))
-        guard !Task.isCancelled else { return }
-        model.pose = .sitting
     }
 
     private func freeSpot(in layout: IslandLayout, side: Double) -> Double {
