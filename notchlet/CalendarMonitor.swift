@@ -43,7 +43,7 @@ final class CalendarMonitor {
         let nextDay = now.addingTimeInterval(24 * 60 * 60)
         let predicate = store.predicateForEvents(withStart: now, end: nextDay, calendars: nil)
         let next = store.events(matching: predicate)
-            .filter { !$0.isAllDay && $0.status != .canceled && $0.startDate > now }
+            .filter { !$0.isAllDay && $0.status != .canceled && !isDeclined($0) && $0.startDate > now }
             .min { $0.startDate < $1.startDate }
         guard let next else { return nil }
         return CalendarEvent(
@@ -51,5 +51,9 @@ final class CalendarMonitor {
             start: next.startDate,
             color: next.calendar.map { Color(cgColor: $0.cgColor) } ?? .red
         )
+    }
+
+    private func isDeclined(_ event: EKEvent) -> Bool {
+        event.attendees?.contains { $0.isCurrentUser && $0.participantStatus == .declined } ?? false
     }
 }
