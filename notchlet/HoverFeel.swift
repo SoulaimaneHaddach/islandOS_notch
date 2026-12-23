@@ -6,8 +6,13 @@ enum HoverFeel {
 
     static func play() {
         guard Setting.hoverFeel.isOn else { return }
-        NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
+        tick()
         pauseCursor()
+    }
+
+    static func tick() {
+        guard Setting.hoverFeel.isOn else { return }
+        NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
     }
 
     private static func pauseCursor() {

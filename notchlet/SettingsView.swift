@@ -8,6 +8,7 @@ struct SettingsView: View {
                 SettingToggle("Calendar events", setting: .events)
                 SettingToggle("Charging", setting: .charging)
                 SettingToggle("File shelf", setting: .fileShelf)
+                SettingToggle("Copied things", setting: .copied)
                 SettingToggle("Mirror button", setting: .mirror)
                 SettingToggle("Keep awake button", setting: .keepAwake)
             }

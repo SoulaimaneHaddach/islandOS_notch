@@ -12,6 +12,7 @@ struct IslandLayout {
     static let musicHeight: CGFloat = 110
     static let shelfHeight: CGFloat = 68
     static let mirrorHeight: CGFloat = 153
+    static let copiedHeight: CGFloat = 170
 
     let screenFrame: CGRect
     let notchSize: CGSize
@@ -20,6 +21,7 @@ struct IslandLayout {
     var showsEvent = false
     var showsShelf = false
     var showsMirror = false
+    var page = IslandPage.home
 
     var collapsedSize: CGSize {
         notchSize
@@ -34,17 +36,18 @@ struct IslandLayout {
     }
 
     var expandedSize: CGSize {
+        let width = showsSong ? Self.expandedMusicWidth : max(Self.expandedWidth, wideSize.width)
+        if page == .copied {
+            return CGSize(width: width, height: notchSize.height + Self.copiedHeight)
+        }
         let shelfHeight = showsShelf ? Self.shelfHeight : 0
         if showsSong {
             let songHeight = showsMirror ? Self.mirrorHeight + 28 : Self.musicHeight
-            return CGSize(width: Self.expandedMusicWidth, height: notchSize.height + songHeight + shelfHeight)
+            return CGSize(width: width, height: notchSize.height + songHeight + shelfHeight)
         }
         let toolsHeight = Self.toolsHeight + (showsEvent ? Self.eventHeight : 0)
         let mirrorHeight = showsMirror ? Self.mirrorHeight + 12 : 0
-        return CGSize(
-            width: max(Self.expandedWidth, wideSize.width),
-            height: notchSize.height + toolsHeight + mirrorHeight + shelfHeight
-        )
+        return CGSize(width: width, height: notchSize.height + toolsHeight + mirrorHeight + shelfHeight)
     }
 
     var windowFrame: CGRect {
@@ -56,9 +59,17 @@ struct IslandLayout {
     }
 
     func isMouseOnIsland(_ mouse: CGPoint, state: IslandState) -> Bool {
-        var area = frame(for: state == .expanded ? expandedSize : collapsedSize)
+        isMouse(mouse, on: state == .expanded ? expandedSize : collapsedSize)
+    }
+
+    func isMouse(_ mouse: CGPoint, on size: CGSize) -> Bool {
+        var area = frame(for: size)
         area.size.height += 10
         return area.contains(mouse)
+    }
+
+    func isMouseOnShelf(_ mouse: CGPoint) -> Bool {
+        page == .home && showsShelf && mouse.y < frame(for: expandedSize).minY + Self.shelfHeight
     }
 
     private func frame(for size: CGSize) -> CGRect {

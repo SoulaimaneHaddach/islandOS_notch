@@ -16,6 +16,9 @@ struct IslandView: View {
     let removeFiles: ([URL]) -> Void
     let openSettings: () -> Void
     let joinMeeting: () -> Void
+    let showPage: (IslandPage) -> Void
+    let copyAgain: (CopiedText) -> Void
+    let clearCopied: () -> Void
 
     private var size: CGSize {
         switch model.state {
@@ -61,6 +64,49 @@ struct IslandView: View {
     }
 
     private var expandedContent: some View {
+        HStack(spacing: 0) {
+            ForEach(model.pages, id: \.self) { page in
+                content(of: page)
+                    .padding(.horizontal, 24)
+                    .frame(width: model.expandedSize.width, height: model.expandedSize.height - model.notchHeight)
+                    .environment(\.isOnScreen, model.state == .expanded && page == model.page)
+                    .allowsHitTesting(page == model.page)
+                    .accessibilityHidden(page != model.page)
+            }
+        }
+        .offset(x: pagesOffset)
+        .foregroundStyle(.white)
+        .frame(width: model.expandedSize.width, alignment: .leading)
+        .padding(.top, model.notchHeight)
+        .overlay(alignment: .topLeading) {
+            PageButtons(pages: model.pages, current: model.page, show: showPage)
+                .frame(height: model.notchHeight)
+                .padding(.leading, 14)
+        }
+        .overlay(alignment: .topTrailing) {
+            SettingsButton(open: openSettings)
+                .frame(height: model.notchHeight)
+                .padding(.trailing, 14)
+        }
+        .modifier(BlurIn(isVisible: model.state == .expanded))
+    }
+
+    private var pagesOffset: CGFloat {
+        let index = model.pages.firstIndex(of: model.page) ?? 0
+        return model.pageOffset - CGFloat(index) * model.expandedSize.width
+    }
+
+    @ViewBuilder
+    private func content(of page: IslandPage) -> some View {
+        switch page {
+        case .home:
+            home
+        case .copied:
+            CopiedPage(copied: model.copied, isBlocked: model.isCopyBlocked, copy: copyAgain, clear: clearCopied)
+        }
+    }
+
+    private var home: some View {
         VStack(spacing: 12) {
             HStack(spacing: 20) {
                 if let song = model.song {
@@ -87,16 +133,6 @@ struct IslandView: View {
                 )
             }
         }
-        .padding(.horizontal, 24)
-        .foregroundStyle(.white)
-        .frame(width: model.expandedSize.width, height: model.expandedSize.height - model.notchHeight)
-        .padding(.top, model.notchHeight)
-        .overlay(alignment: .topTrailing) {
-            SettingsButton(open: openSettings)
-                .frame(height: model.notchHeight)
-                .padding(.trailing, 14)
-        }
-        .modifier(BlurIn(isVisible: model.state == .expanded))
     }
 
     private var tools: some View {

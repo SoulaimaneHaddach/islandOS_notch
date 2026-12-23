@@ -22,4 +22,9 @@ final class IslandModel {
     var isCameraBlocked = false
     var files: [URL] = []
     var isDroppingFile = false
+    var pages = [IslandPage.home]
+    var page = IslandPage.home
+    var pageOffset = 0.0
+    var copied: [CopiedText] = []
+    var isCopyBlocked = false
 }

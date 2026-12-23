@@ -8,12 +8,16 @@ final class IslandController {
     private let panel = IslandPanel()
     private let keepAwake = KeepAwake()
     private let camera = MirrorCamera()
+    private let mostCopied = 20
     private var layout: IslandLayout?
     private var mouseMonitors: [Any] = []
     private var batteryMonitor: BatteryMonitor?
     private var calendarMonitor: CalendarMonitor?
     private var musicMonitor: MusicMonitor?
     private var fileDragMonitor: FileDragMonitor?
+    private var swipeMonitor: SwipeMonitor?
+    private var copyMonitor: CopyMonitor?
+    private var lastPageSize: CGSize?
     private var coverSong: Song?
     private var coverTask: Task<Void, Never>?
     private var briefTask: Task<Void, Never>?
@@ -42,7 +46,10 @@ final class IslandController {
             moveFileDrag: { [weak self] in self?.updateHover() },
             removeFiles: { [weak self] files in self?.removeFiles(files) },
             openSettings: openSettings,
-            joinMeeting: { [weak self] in self?.joinMeeting() }
+            joinMeeting: { [weak self] in self?.joinMeeting() },
+            showPage: { [weak self] page in self?.showPage(page) },
+            copyAgain: { [weak self] copied in self?.copyAgain(copied) },
+            clearCopied: { [weak self] in self?.model.copied = [] }
         ))
         hostingView.sizingOptions = []
         hostingView.safeAreaRegions = []
@@ -52,6 +59,7 @@ final class IslandController {
         moveToNotch()
         watchMouse()
         watchFileDrags()
+        watchSwipes()
         watchBattery()
         watchMusic()
         watchSettings()
@@ -95,7 +103,84 @@ final class IslandController {
         fileDragMonitor = monitor
     }
 
+    private func watchSwipes() {
+        let monitor = SwipeMonitor(
+            canSwipe: { [weak self] in self?.canSwipe ?? false },
+            onMove: { [weak self] distance in self?.movePage(by: distance) },
+            onSwipe: { [weak self] isLeft in self?.swipePage(isLeft: isLeft) }
+        )
+        monitor.start()
+        swipeMonitor = monitor
+    }
+
+    private var canSwipe: Bool {
+        guard let layout, model.state == .expanded, model.pages.count > 1 else { return false }
+        return !layout.isMouseOnShelf(NSEvent.mouseLocation)
+    }
+
+    private func movePage(by distance: Double) {
+        if distance == 0 {
+            showPage(model.page)
+        } else {
+            model.pageOffset = nextPage(isLeft: distance < 0) == nil ? distance * 0.25 : distance
+        }
+    }
+
+    private func swipePage(isLeft: Bool) {
+        guard let page = nextPage(isLeft: isLeft) else {
+            showPage(model.page)
+            return
+        }
+        HoverFeel.tick()
+        showPage(page)
+    }
+
+    private func nextPage(isLeft: Bool) -> IslandPage? {
+        guard let index = model.pages.firstIndex(of: model.page) else { return nil }
+        let next = index + (isLeft ? 1 : -1)
+        return model.pages.indices.contains(next) ? model.pages[next] : nil
+    }
+
+    private func showPage(_ page: IslandPage) {
+        if page != model.page {
+            lastPageSize = model.expandedSize
+            closeMirror()
+        }
+        withAnimation(.snappy) {
+            model.page = page
+            model.pageOffset = 0
+            updateExpandedSize()
+        }
+    }
+
+    private func watchCopies() {
+        let monitor = CopyMonitor(
+            onCopy: { [weak self] text in self?.addCopied(text) },
+            onBlock: { [weak self] isBlocked in self?.model.isCopyBlocked = isBlocked }
+        )
+        monitor.start()
+        copyMonitor = monitor
+    }
+
+    private func stopWatchingCopies() {
+        copyMonitor?.stop()
+        copyMonitor = nil
+        model.copied = []
+    }
+
+    private func addCopied(_ text: String) {
+        guard let copied = model.copied.first(where: { $0.text == text }) ?? CopiedText(text) else { return }
+        let others = model.copied.filter { $0.id != copied.id }
+        model.copied = Array(([copied] + others).prefix(mostCopied))
+    }
+
+    private func copyAgain(_ copied: CopiedText) {
+        copyMonitor?.copy(copied.text)
+        addCopied(copied.text)
+    }
+
     private func updateExpandedSize() {
+        layout?.page = model.page
         layout?.showsSong = model.song != nil
         layout?.showsEvent = model.nextEvent != nil
         layout?.showsMirror = model.isMirrorOpen
@@ -111,6 +196,7 @@ final class IslandController {
             updateExpandedSize()
         }
         if isOnIsland {
+            if model.page != .home { showPage(.home) }
             setState(.expanded)
         } else if model.state == .expanded {
             setState(restingState)
@@ -192,7 +278,20 @@ final class IslandController {
         if !Setting.keepAwake.isOn, model.isAwake {
             toggleAwake()
         }
+        applyCopiedSetting()
         updateMood()
+    }
+
+    private func applyCopiedSetting() {
+        guard Setting.copied.isOn != (copyMonitor != nil) else { return }
+        if Setting.copied.isOn {
+            watchCopies()
+            model.pages = [.home, .copied]
+        } else {
+            stopWatchingCopies()
+            model.pages = [.home]
+            showPage(.home)
+        }
     }
 
     private func showPlayingSong() {
@@ -382,12 +481,15 @@ final class IslandController {
 
     private func updateHover() {
         guard let layout else { return }
-        if layout.isMouseOnIsland(NSEvent.mouseLocation, state: model.state) {
+        let mouse = NSEvent.mouseLocation
+        if layout.isMouseOnIsland(mouse, state: model.state) {
+            lastPageSize = nil
             guard model.state != .expanded else { return }
             removeMissingFiles()
             setState(.expanded)
             HoverFeel.play()
         } else if model.state == .expanded {
+            if let lastPageSize, layout.isMouse(mouse, on: lastPageSize) { return }
             setState(restingState)
         }
     }
@@ -397,6 +499,8 @@ final class IslandController {
         model.state = state
         panel.ignoresMouseEvents = state != .expanded
         if state != .expanded {
+            lastPageSize = nil
+            model.pageOffset = 0
             closeMirror()
         }
     }
