@@ -6,13 +6,13 @@ struct IslandLayout {
     static let expandedWidth: CGFloat = 380
     static let expandedMusicWidth: CGFloat = 660
     static let toolsWidth: CGFloat = 298
-    static let springMargin: CGFloat = 16
+    static let springMargin: CGFloat = 36
     static let toolsHeight: CGFloat = 58
     static let eventHeight: CGFloat = 48
     static let musicHeight: CGFloat = 110
     static let shelfHeight: CGFloat = 68
     static let mirrorHeight: CGFloat = 153
-    static let copiedHeight: CGFloat = 170
+    static let copiedHeight: CGFloat = 77
 
     let screenFrame: CGRect
     let notchSize: CGSize
@@ -37,15 +37,16 @@ struct IslandLayout {
 
     var expandedSize: CGSize {
         let width = showsSong ? Self.expandedMusicWidth : max(Self.expandedWidth, wideSize.width)
+        let toolsHeight = Self.toolsHeight + (showsEvent ? Self.eventHeight : 0)
         if page == .copied {
-            return CGSize(width: width, height: notchSize.height + Self.copiedHeight)
+            let height = showsSong ? Self.musicHeight : max(toolsHeight, Self.copiedHeight)
+            return CGSize(width: width, height: notchSize.height + height)
         }
         let shelfHeight = showsShelf ? Self.shelfHeight : 0
         if showsSong {
             let songHeight = showsMirror ? Self.mirrorHeight + 28 : Self.musicHeight
             return CGSize(width: width, height: notchSize.height + songHeight + shelfHeight)
         }
-        let toolsHeight = Self.toolsHeight + (showsEvent ? Self.eventHeight : 0)
         let mirrorHeight = showsMirror ? Self.mirrorHeight + 12 : 0
         return CGSize(width: width, height: notchSize.height + toolsHeight + mirrorHeight + shelfHeight)
     }

@@ -48,7 +48,7 @@ final class IslandController {
             openSettings: openSettings,
             joinMeeting: { [weak self] in self?.joinMeeting() },
             showPage: { [weak self] page in self?.showPage(page) },
-            copyAgain: { [weak self] copied in self?.copyAgain(copied) },
+            copyAgain: { [weak self] copied in self?.copyMonitor?.copy(copied.text) },
             clearCopied: { [weak self] in self?.model.copied = [] }
         ))
         hostingView.sizingOptions = []
@@ -172,11 +172,6 @@ final class IslandController {
         guard let copied = model.copied.first(where: { $0.text == text }) ?? CopiedText(text) else { return }
         let others = model.copied.filter { $0.id != copied.id }
         model.copied = Array(([copied] + others).prefix(mostCopied))
-    }
-
-    private func copyAgain(_ copied: CopiedText) {
-        copyMonitor?.copy(copied.text)
-        addCopied(copied.text)
     }
 
     private func updateExpandedSize() {

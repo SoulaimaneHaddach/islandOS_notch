@@ -7,42 +7,29 @@ struct CopiedPage: View {
     let clear: () -> Void
     @State private var clicked: UUID?
 
-    private let columns = [GridItem(.adaptive(minimum: 250), spacing: 8)]
+    private let columns = [GridItem(.adaptive(minimum: 230), spacing: 8)]
 
     var body: some View {
-        VStack(spacing: 8) {
-            HStack {
-                Text("Copied")
-                Spacer()
-                if !copied.isEmpty {
-                    Button("Clear", action: clear)
-                        .buttonStyle(.plain)
-                        .foregroundStyle(.secondary)
-                }
-            }
+        Group {
             if isBlocked {
                 AllowPasteButton()
-            }
-            if copied.isEmpty {
-                Text(isBlocked ? "" : "Text you copy will show here")
+            } else if copied.isEmpty {
+                Text("Text you copy will show here")
                     .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ScrollView {
-                    LazyVGrid(columns: columns, spacing: 6) {
-                        ForEach(copied) { item in
-                            CopiedRow(item: item, isClicked: clicked == item.id) {
-                                clicked = item.id
-                                copy(item)
-                            }
-                        }
+                HStack(spacing: 8) {
+                    list
+                    Button(action: clear) {
+                        Image(systemName: "xmark")
                     }
+                    .buttonStyle(IconButtonStyle())
+                    .help("Clear the list")
+                    .accessibilityLabel("Clear copied things")
                 }
-                .scrollIndicators(.never)
             }
         }
         .font(.system(.subheadline, design: .rounded, weight: .semibold))
-        .padding(.top, 6)
+        .padding(.top, 2)
         .padding(.bottom, 14)
         .animation(.snappy, value: copied)
         .animation(.snappy, value: clicked)
@@ -51,6 +38,20 @@ struct CopiedPage: View {
             guard !Task.isCancelled else { return }
             clicked = nil
         }
+    }
+
+    private var list: some View {
+        ScrollView {
+            LazyVGrid(columns: columns, spacing: 5) {
+                ForEach(copied) { item in
+                    CopiedRow(item: item, isClicked: clicked == item.id) {
+                        clicked = item.id
+                        copy(item)
+                    }
+                }
+            }
+        }
+        .scrollIndicators(.never)
     }
 }
 
@@ -61,18 +62,23 @@ struct CopiedRow: View {
 
     var body: some View {
         Button(action: copy) {
-            HStack(spacing: 8) {
-                icon
-                    .frame(width: 16)
-                Text(verbatim: item.preview)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
+            ZStack {
                 if isClicked {
-                    Image(systemName: "checkmark")
+                    Label("Copied", systemImage: "checkmark")
                         .foregroundStyle(.green)
-                        .transition(.scale.combined(with: .opacity))
+                        .transition(.blurReplace)
+                } else {
+                    HStack(spacing: 8) {
+                        icon
+                            .frame(width: 16)
+                        Text(verbatim: item.preview)
+                            .lineLimit(1)
+                        Spacer(minLength: 0)
+                    }
+                    .transition(.blurReplace)
                 }
             }
+            .frame(maxWidth: .infinity)
         }
         .buttonStyle(RowButtonStyle())
         .help("Click to copy again")
@@ -111,7 +117,7 @@ struct AllowPasteButton: View {
 }
 
 struct RowButtonStyle: ButtonStyle {
-    var height: CGFloat = 32
+    var height: CGFloat = 28
 
     private let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
 
