@@ -14,6 +14,12 @@ enum MusicRemote {
         run(command.rawValue, in: player)
     }
 
+    static func playingSong(in player: MusicPlayer) -> Song? {
+        guard let title = run("if player state is playing then return name of current track", in: player) else { return nil }
+        let artist = run("artist of current track", in: player) ?? ""
+        return Song(info: ["Name": title, "Artist": artist, "Player State": "Playing"], player: player)
+    }
+
     static func cover(from player: MusicPlayer) async -> NSImage? {
         guard let link = run("artwork url of current track", in: player),
               let url = URL(string: link),

@@ -87,6 +87,11 @@ final class IslandController {
         }
         monitor.start()
         musicMonitor = monitor
+        for player in MusicPlayer.allCases {
+            if let song = MusicRemote.playingSong(in: player) {
+                updateSong(song, from: player)
+            }
+        }
     }
 
     private func updateSong(_ song: Song?, from player: MusicPlayer) {
