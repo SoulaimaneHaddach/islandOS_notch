@@ -8,10 +8,15 @@ final class IslandController {
     private var layout: IslandLayout?
     private var mouseMonitors: [Any] = []
     private var batteryMonitor: BatteryMonitor?
-    private var chargingTask: Task<Void, Never>?
+    private var briefTask: Task<Void, Never>?
+    private var focusTask: Task<Void, Never>?
 
     func start() {
-        let hostingView = NSHostingView(rootView: IslandView(model: model))
+        let hostingView = IslandHostingView(rootView: IslandView(
+            model: model,
+            startFocus: { [weak self] minutes in self?.startFocus(minutes: minutes) },
+            stopFocus: { [weak self] in self?.stopFocus() }
+        ))
         hostingView.sizingOptions = []
         hostingView.safeAreaRegions = []
         panel.contentView = hostingView
@@ -29,7 +34,7 @@ final class IslandController {
         let newLayout = IslandLayout(screen: screen)
         layout = newLayout
         model.collapsedSize = newLayout.collapsedSize
-        model.chargingSize = newLayout.chargingSize
+        model.wideSize = newLayout.wideSize
         model.expandedSize = newLayout.expandedSize
         model.notchHeight = newLayout.notchSize.height
         panel.setFrame(newLayout.windowFrame, display: true)
@@ -60,19 +65,45 @@ final class IslandController {
         let wasUnplugged = model.battery?.isPluggedIn == false
         model.battery = status
         if wasUnplugged, status?.isPluggedIn == true {
-            showCharging()
+            showBriefly(.charging, seconds: 3)
         }
     }
 
-    private func showCharging() {
-        guard model.state == .collapsed else { return }
-        setState(.charging)
-        chargingTask?.cancel()
-        chargingTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(3))
-            guard !Task.isCancelled, self?.model.state == .charging else { return }
-            self?.setState(.collapsed)
+    private func startFocus(minutes: Int) {
+        let duration = minutes * 60
+        model.focus = FocusSession(start: .now, end: .now + TimeInterval(duration))
+        focusTask?.cancel()
+        focusTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(duration))
+            guard !Task.isCancelled else { return }
+            self?.finishFocus()
         }
+    }
+
+    private func stopFocus() {
+        focusTask?.cancel()
+        model.focus = nil
+    }
+
+    private func finishFocus() {
+        model.focus = nil
+        NSSound(named: "Glass")?.play()
+        showBriefly(.focusDone, seconds: 5)
+    }
+
+    private func showBriefly(_ state: IslandState, seconds: Int) {
+        guard model.state != .expanded else { return }
+        setState(state)
+        briefTask?.cancel()
+        briefTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard !Task.isCancelled, let self, self.model.state == state else { return }
+            self.setState(self.restingState)
+        }
+    }
+
+    private var restingState: IslandState {
+        model.focus == nil ? .collapsed : .focus
     }
 
     private func updateHover() {
@@ -80,7 +111,7 @@ final class IslandController {
         if layout.isMouseOnIsland(NSEvent.mouseLocation, state: model.state) {
             setState(.expanded)
         } else if model.state == .expanded {
-            setState(.collapsed)
+            setState(restingState)
         }
     }
 

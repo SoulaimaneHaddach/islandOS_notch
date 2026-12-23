@@ -2,7 +2,7 @@ import Foundation
 
 struct IslandLayout {
     static let extraWidthPerSide: CGFloat = 12
-    static let chargingWidthPerSide: CGFloat = 76
+    static let wideWidthPerSide: CGFloat = 76
     static let expandedWidth: CGFloat = 380
     static let expandedContentHeight: CGFloat = 90
 
@@ -14,13 +14,13 @@ struct IslandLayout {
         CGSize(width: notchSize.width + Self.extraWidthPerSide * 2, height: notchSize.height)
     }
 
-    var chargingSize: CGSize {
-        CGSize(width: notchSize.width + Self.chargingWidthPerSide * 2, height: notchSize.height)
+    var wideSize: CGSize {
+        CGSize(width: notchSize.width + Self.wideWidthPerSide * 2, height: notchSize.height)
     }
 
     var expandedSize: CGSize {
         CGSize(
-            width: max(Self.expandedWidth, chargingSize.width),
+            width: max(Self.expandedWidth, wideSize.width),
             height: notchSize.height + Self.expandedContentHeight
         )
     }
@@ -38,7 +38,7 @@ struct IslandLayout {
     private func size(for state: IslandState) -> CGSize {
         switch state {
         case .collapsed: collapsedSize
-        case .charging: chargingSize
+        case .charging, .focus, .focusDone: wideSize
         case .expanded: expandedSize
         }
     }
