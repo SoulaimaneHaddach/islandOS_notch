@@ -6,6 +6,8 @@ struct NotchletApp: App {
 
     var body: some Scene {
         MenuBarExtra("notchlet", systemImage: "capsule.fill") {
+            LoginToggle()
+            Divider()
             Button("Quit notchlet") {
                 NSApplication.shared.terminate(nil)
             }
