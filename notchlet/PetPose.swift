@@ -5,6 +5,7 @@ enum PetPose {
     case sleeping
     case busy
     case dancing
+    case happy
     case focusing
     case tired
 

@@ -17,14 +17,14 @@ struct CatBody: View {
             case .sitting, .focusing, .tired:
                 Canvas { context, _ in drawSitting(in: context) }
                 face(x: 10.5, y: -0.5, look: look, style: sittingStyle)
-            case .dancing:
+            case .dancing, .happy:
                 TimelineView(.animation(minimumInterval: pose.frameTime)) { context in
-                    let beat = sin(context.date.timeIntervalSinceReferenceDate * 7)
+                    let beat = sin(context.date.timeIntervalSinceReferenceDate * (pose == .happy ? 5 : 7))
                     ZStack(alignment: .topLeading) {
                         Canvas { context, _ in drawSitting(in: context) }
-                        face(x: 10.5, y: -0.5 + abs(beat) * 1.4, look: nil, style: .headphones)
+                        face(x: 10.5, y: -0.5 + abs(beat) * 1.4, look: nil, style: pose == .happy ? .happy : .headphones)
                     }
-                    .rotationEffect(.degrees(beat * 6), anchor: .bottom)
+                    .rotationEffect(.degrees(beat * (pose == .happy ? 3 : 6)), anchor: .bottom)
                 }
             case .sleeping:
                 Canvas { context, _ in drawLying(in: context) }

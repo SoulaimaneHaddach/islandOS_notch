@@ -5,6 +5,7 @@ enum CatFaceStyle {
     case headphones
     case glasses
     case tired
+    case happy
 }
 
 struct CatFace: View {
@@ -43,6 +44,11 @@ struct CatFace: View {
             }
             if style == .headphones {
                 drawHeadphones(in: context)
+            }
+            if style == .happy {
+                for cheek in [4.6, 19.4] {
+                    context.fill(oval(x: cheek, y: 14.8, width: 3.4, height: 2.2), with: .color(nosePink.opacity(0.6)))
+                }
             }
         }
         .frame(width: 24, height: 20)
