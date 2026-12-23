@@ -4,7 +4,6 @@ import SwiftUI
 @MainActor
 final class IslandController {
     var onMoodChange: (PetMood) -> Void = { _ in }
-    private let minutesBeforeEvent = 10
     private let model = IslandModel()
     private let panel = IslandPanel()
     private let keepAwake = KeepAwake()
@@ -21,6 +20,7 @@ final class IslandController {
     private var focusTask: Task<Void, Never>?
     private var settingsTask: Task<Void, Never>?
     private var latestEvent: CalendarEvent?
+    private var joinedEvent: CalendarEvent?
     private var isMusicOn = false
     private var mood = PetMood.normal {
         didSet {
@@ -41,7 +41,8 @@ final class IslandController {
             sendMusicCommand: { [weak self] command in self?.sendMusicCommand(command) },
             moveFileDrag: { [weak self] in self?.updateHover() },
             removeFiles: { [weak self] files in self?.removeFiles(files) },
-            openSettings: openSettings
+            openSettings: openSettings,
+            joinMeeting: { [weak self] in self?.joinMeeting() }
         ))
         hostingView.sizingOptions = []
         hostingView.safeAreaRegions = []
@@ -262,9 +263,17 @@ final class IslandController {
     }
 
     private func showLatestEvent() {
-        model.nextEvent = Setting.events.isOn ? latestEvent : nil
+        let isJoined = latestEvent?.isSame(as: joinedEvent) == true
+        model.nextEvent = Setting.events.isOn && !isJoined ? latestEvent : nil
         updateExpandedSize()
         settle()
+    }
+
+    private func joinMeeting() {
+        guard let event = model.nextEvent, let link = event.link else { return }
+        NSWorkspace.shared.open(link)
+        joinedEvent = event
+        showLatestEvent()
     }
 
     private func settle() {
@@ -367,9 +376,7 @@ final class IslandController {
 
     private var restingState: IslandState {
         if model.focus != nil { return .focus }
-        if let event = model.nextEvent, event.minutesUntilStart(from: .now) <= minutesBeforeEvent {
-            return .eventSoon
-        }
+        if model.nextEvent?.isSoon(at: .now) == true { return .eventSoon }
         return model.song?.isPlaying == true ? .music : .collapsed
     }
 

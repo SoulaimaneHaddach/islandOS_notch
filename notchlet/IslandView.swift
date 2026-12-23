@@ -15,6 +15,7 @@ struct IslandView: View {
     let moveFileDrag: () -> Void
     let removeFiles: ([URL]) -> Void
     let openSettings: () -> Void
+    let joinMeeting: () -> Void
 
     private var size: CGSize {
         switch model.state {
@@ -113,7 +114,7 @@ struct IslandView: View {
                 }
             }
             if let event = model.nextEvent {
-                EventRow(event: event)
+                EventRow(event: event, join: joinMeeting)
             }
         }
     }

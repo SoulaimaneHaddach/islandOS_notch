@@ -4,6 +4,7 @@ import SwiftUI
 @MainActor
 final class CalendarMonitor {
     private let store = EKEventStore()
+    private let minutesToJoinLate = 5.0
     private let onChange: (CalendarEvent?) -> Void
     private var tasks: [Task<Void, Never>] = []
 
@@ -43,14 +44,24 @@ final class CalendarMonitor {
         let nextDay = now.addingTimeInterval(24 * 60 * 60)
         let predicate = store.predicateForEvents(withStart: now, end: nextDay, calendars: nil)
         let next = store.events(matching: predicate)
-            .filter { !$0.isAllDay && $0.status != .canceled && !isDeclined($0) && $0.startDate > now }
+            .filter { !$0.isAllDay && $0.status != .canceled && !isDeclined($0) && isNext($0, at: now) }
             .min { $0.startDate < $1.startDate }
         guard let next else { return nil }
         return CalendarEvent(
             title: next.title ?? "Event",
             start: next.startDate,
-            color: next.calendar.map { Color(cgColor: $0.cgColor) } ?? .red
+            color: next.calendar.map { Color(cgColor: $0.cgColor) } ?? .red,
+            link: meetingLink(in: next)
         )
+    }
+
+    private func isNext(_ event: EKEvent, at now: Date) -> Bool {
+        if event.startDate > now { return true }
+        return event.startDate > now.addingTimeInterval(-minutesToJoinLate * 60) && meetingLink(in: event) != nil
+    }
+
+    private func meetingLink(in event: EKEvent) -> URL? {
+        MeetingLink.find(in: [event.url?.absoluteString, event.location, event.notes])
     }
 
     private func isDeclined(_ event: EKEvent) -> Bool {

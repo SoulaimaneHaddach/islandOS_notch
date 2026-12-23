@@ -4,8 +4,17 @@ struct CalendarEvent: Equatable {
     let title: String
     let start: Date
     let color: Color
+    let link: URL?
 
     func minutesUntilStart(from date: Date) -> Int {
         max(0, Int((start.timeIntervalSince(date) / 60).rounded(.up)))
+    }
+
+    func isSoon(at date: Date) -> Bool {
+        minutesUntilStart(from: date) <= 10
+    }
+
+    func isSame(as other: CalendarEvent?) -> Bool {
+        title == other?.title && start == other?.start
     }
 }
