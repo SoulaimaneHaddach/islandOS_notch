@@ -95,7 +95,9 @@ final class PetsController {
 
     private func beginPlay() -> Bool {
         let areReady = pets.allSatisfy { $0.isActive && !$0.model.pose.isMoving && $0.model.pose != .sleeping }
-        guard areReady, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return false }
+        guard areReady,
+              !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
+              !ProcessInfo.processInfo.isLowPowerModeEnabled else { return false }
         isPlaying = true
         pets.forEach { $0.beginPlay() }
         return true

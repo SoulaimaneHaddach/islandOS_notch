@@ -143,7 +143,7 @@ struct IslandView: View {
                 Image(systemName: "timer")
                 Spacer()
                 if let focus = model.focus {
-                    CountdownText(session: focus)
+                    CountdownText(session: focus, isRolling: false)
                 }
             case .focusDone:
                 Image(systemName: "checkmark.circle.fill")

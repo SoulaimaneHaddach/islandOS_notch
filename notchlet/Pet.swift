@@ -85,8 +85,9 @@ final class Pet {
     private func startLife(in layout: IslandLayout, isScared: Bool) {
         lifeTask?.cancel()
         model.pose = .sitting
+        let isBehindIsland = abs(model.position) < islandWidth() / 2
         lifeTask = Task { [weak self] in
-            if isScared {
+            if isScared || isBehindIsland {
                 await self?.move(in: layout, pose: .running)
             }
             while !Task.isCancelled {
@@ -118,6 +119,7 @@ final class Pet {
 
     private func move(in layout: IslandLayout, pose: PetPose) async {
         guard !Task.isCancelled, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
+        guard pose == .running || !ProcessInfo.processInfo.isLowPowerModeEnabled else { return }
         let changesSide = pose == .running || Double.random(in: 0..<1) < 0.35
         let isGoingLeft = (model.position < 0) != changesSide
         let target = freeSpot(in: layout, side: isGoingLeft ? -1 : 1)
