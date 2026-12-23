@@ -11,7 +11,6 @@ final class IslandController {
     private var batteryMonitor: BatteryMonitor?
     private var calendarMonitor: CalendarMonitor?
     private var musicMonitor: MusicMonitor?
-    private var lastShownSong: Song?
     private var coverSong: Song?
     private var coverTask: Task<Void, Never>?
     private var briefTask: Task<Void, Never>?
@@ -46,7 +45,6 @@ final class IslandController {
         layout = newLayout
         model.collapsedSize = newLayout.collapsedSize
         model.wideSize = newLayout.wideSize
-        model.songSize = newLayout.songSize
         model.musicSize = newLayout.musicSize
         model.expandedSize = newLayout.expandedSize
         model.notchHeight = newLayout.notchSize.height
@@ -101,12 +99,7 @@ final class IslandController {
         layout?.showsSong = song != nil
         model.expandedSize = layout?.expandedSize ?? .zero
         loadCover(for: song)
-        if let song, song.isPlaying, !song.isSameTrack(as: lastShownSong) {
-            lastShownSong = song
-            showBriefly(.newSong, seconds: 4)
-        } else {
-            settle()
-        }
+        settle()
     }
 
     private func loadCover(for song: Song?) {
@@ -140,8 +133,7 @@ final class IslandController {
     }
 
     private func settle() {
-        let isShowingOldSong = model.state == .newSong && model.song == nil
-        if isShowingOldSong || [.collapsed, .focus, .eventSoon, .music].contains(model.state) {
+        if [.collapsed, .focus, .eventSoon, .music].contains(model.state) {
             setState(restingState)
         }
     }

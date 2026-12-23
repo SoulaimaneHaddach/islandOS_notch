@@ -11,18 +11,13 @@ struct IslandView: View {
         switch model.state {
         case .collapsed: model.collapsedSize
         case .charging, .focus, .focusDone, .eventSoon: model.wideSize
-        case .newSong: model.songSize
         case .music: model.musicSize
         case .expanded: model.expandedSize
         }
     }
 
     private var cornerRadius: CGFloat {
-        switch model.state {
-        case .expanded: 32
-        case .newSong: 24
-        default: 10
-        }
+        model.state == .expanded ? 32 : 10
     }
 
     private var shape: UnevenRoundedRectangle {
@@ -38,7 +33,6 @@ struct IslandView: View {
             .fill(.black)
             .overlay(alignment: .top) { expandedContent }
             .overlay(alignment: .top) { wideContent }
-            .overlay(alignment: .top) { songContent }
             .clipShape(shape)
             .frame(width: size.width, height: size.height)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -51,7 +45,7 @@ struct IslandView: View {
         if reduceMotion { return .easeInOut(duration: 0.2) }
         switch model.state {
         case .collapsed, .focus, .eventSoon, .music: return .smooth(duration: 0.35)
-        case .charging, .focusDone, .newSong, .expanded: return .spring(duration: 0.5, bounce: 0.25)
+        case .charging, .focusDone, .expanded: return .spring(duration: 0.5, bounce: 0.25)
         }
     }
 
@@ -72,22 +66,6 @@ struct IslandView: View {
         .frame(width: model.expandedSize.width, height: model.expandedSize.height - model.notchHeight)
         .padding(.top, model.notchHeight)
         .modifier(BlurIn(isVisible: model.state == .expanded))
-    }
-
-    private var songContent: some View {
-        ZStack {
-            if let song = model.song {
-                SongRow(song: song, cover: model.cover) {
-                    SoundWave(isPlaying: song.isPlaying)
-                        .font(.title3)
-                }
-            }
-        }
-        .padding(.horizontal, 20)
-        .foregroundStyle(.white)
-        .frame(width: model.songSize.width, height: IslandLayout.songContentHeight)
-        .padding(.top, model.notchHeight)
-        .modifier(BlurIn(isVisible: model.state == .newSong))
     }
 
     private var wideContent: some View {
@@ -125,7 +103,7 @@ struct IslandView: View {
                 }
                 Spacer()
                 SoundWave(isPlaying: true)
-            case .collapsed, .newSong, .expanded:
+            case .collapsed, .expanded:
                 EmptyView()
             }
         }
