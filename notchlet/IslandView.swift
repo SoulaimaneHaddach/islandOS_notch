@@ -51,29 +51,38 @@ struct IslandView: View {
     }
 
     private var expandedContent: some View {
-        VStack(spacing: 12) {
+        HStack(spacing: 20) {
             if let song = model.song {
-                SongRow(song: song, cover: model.cover) {
-                    MusicControls(isPlaying: song.isPlaying, send: sendMusicCommand)
-                }
-                SongProgress(song: song)
+                SongPanel(song: song, cover: model.cover, send: sendMusicCommand)
+                divider(height: 74)
             }
-            HStack(spacing: 10) {
-                FocusControls(session: model.focus, start: startFocus, stop: stopFocus)
-                Capsule()
-                    .fill(.white.opacity(0.2))
-                    .frame(width: 1, height: 20)
-                AwakeButton(isAwake: model.isAwake, toggle: toggleAwake)
-            }
-            if let event = model.nextEvent {
-                EventRow(event: event)
-            }
+            tools
+                .frame(width: model.song == nil ? nil : IslandLayout.toolsWidth)
         }
         .padding(.horizontal, 24)
         .foregroundStyle(.white)
         .frame(width: model.expandedSize.width, height: model.expandedSize.height - model.notchHeight)
         .padding(.top, model.notchHeight)
         .modifier(BlurIn(isVisible: model.state == .expanded))
+    }
+
+    private var tools: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 10) {
+                FocusControls(session: model.focus, start: startFocus, stop: stopFocus)
+                divider(height: 20)
+                AwakeButton(isAwake: model.isAwake, toggle: toggleAwake)
+            }
+            if let event = model.nextEvent {
+                EventRow(event: event)
+            }
+        }
+    }
+
+    private func divider(height: CGFloat) -> some View {
+        Capsule()
+            .fill(.white.opacity(0.2))
+            .frame(width: 1, height: height)
     }
 
     private var wideContent: some View {
