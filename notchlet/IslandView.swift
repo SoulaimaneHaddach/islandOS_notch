@@ -16,7 +16,7 @@ struct IslandView: View {
     }
 
     private var cornerRadius: CGFloat {
-        model.state == .expanded ? 28 : 10
+        model.state == .expanded ? 32 : 10
     }
 
     private var shape: UnevenRoundedRectangle {
@@ -45,15 +45,12 @@ struct IslandView: View {
     }
 
     private var expandedContent: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 12) {
             HStack {
-                TimelineView(.everyMinute) { context in
-                    Text(context.date, format: .dateTime.hour().minute())
-                }
+                ClockView()
                 Spacer()
                 if let battery = model.battery {
-                    Text("\(battery.percent)%")
-                        .foregroundStyle(battery.percent <= 20 ? .red : .white)
+                    BatteryView(battery: battery)
                 }
             }
             FocusControls(session: model.focus, start: startFocus, stop: stopFocus)
@@ -61,8 +58,7 @@ struct IslandView: View {
                 EventRow(event: model.nextEvent)
             }
         }
-        .padding(.horizontal, 28)
-        .font(.headline)
+        .padding(.horizontal, 24)
         .foregroundStyle(.white)
         .frame(width: model.expandedSize.width, height: IslandLayout.expandedContentHeight)
         .padding(.top, model.notchHeight)

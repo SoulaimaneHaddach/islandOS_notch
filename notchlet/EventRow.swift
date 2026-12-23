@@ -23,5 +23,8 @@ struct EventRow: View {
         }
         .font(.subheadline.weight(.medium))
         .foregroundStyle(event == nil ? .secondary : .primary)
+        .padding(.horizontal, 12)
+        .frame(height: 36)
+        .background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
