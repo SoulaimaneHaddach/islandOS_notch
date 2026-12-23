@@ -23,6 +23,12 @@ struct Song: Equatable {
 enum MusicPlayer: CaseIterable {
     case spotify
 
+    var bundleID: String {
+        switch self {
+        case .spotify: "com.spotify.client"
+        }
+    }
+
     var changeNotification: Notification.Name {
         switch self {
         case .spotify: Notification.Name("com.spotify.client.PlaybackStateChanged")

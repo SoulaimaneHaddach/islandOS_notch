@@ -6,8 +6,7 @@ notchlet turns the notch into a small live space for quick info and controls, in
 
 ## Features
 
-- **Clock and date** when you hover over the notch
-- **Battery** level, with a short animation when you plug in the charger
+- **Charging** animation with the battery level when you plug in the charger
 - **Focus timer** for 15, 25 or 50 minutes, with the countdown next to the notch
 - **Next calendar event**, with a countdown in the 10 minutes before it starts
 - **Trackpad click** you can feel when the island opens
@@ -45,7 +44,7 @@ The first time you run it, macOS asks for calendar access. If you say no, everyt
 | `IslandLayout` | Finds the notch and calculates sizes |
 | `IslandPanel`, `IslandHostingView` | Transparent window above the menu bar |
 | `IslandView` | Draws and animates the island |
-| `ClockView`, `BatteryView`, `FocusControls`, `EventRow` | The parts inside the open island |
+| `FocusControls`, `EventRow` | The parts inside the open island |
 | `BatteryMonitor`, `CalendarMonitor` | Read the battery and the calendar from macOS |
 | `FocusSession`, `CountdownText` | The focus timer |
 | `HoverFeel` | Trackpad click and short cursor stop |

@@ -153,6 +153,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "notchlet uses this to play, pause and skip songs in Spotify.";
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "notchlet shows your next event in the notch. Your calendar stays on your Mac.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -174,6 +175,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "notchlet uses this to play, pause and skip songs in Spotify.";
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "notchlet shows your next event in the notch. Your calendar stays on your Mac.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

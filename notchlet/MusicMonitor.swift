@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 @MainActor
 final class MusicMonitor: NSObject {
@@ -19,6 +19,18 @@ final class MusicMonitor: NSObject {
                 suspensionBehavior: .deliverImmediately
             )
         }
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self,
+            selector: #selector(appQuit(_:)),
+            name: NSWorkspace.didTerminateApplicationNotification,
+            object: nil
+        )
+    }
+
+    @objc private func appQuit(_ notification: Notification) {
+        let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+        guard let player = MusicPlayer.allCases.first(where: { $0.bundleID == app?.bundleIdentifier }) else { return }
+        onChange(player, nil)
     }
 
     @objc private func playerChanged(_ notification: Notification) {

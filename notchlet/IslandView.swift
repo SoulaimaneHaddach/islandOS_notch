@@ -5,12 +5,14 @@ struct IslandView: View {
     let model: IslandModel
     let startFocus: (Int) -> Void
     let stopFocus: () -> Void
+    let sendMusicCommand: (MusicCommand) -> Void
 
     private var size: CGSize {
         switch model.state {
         case .collapsed: model.collapsedSize
         case .charging, .focus, .focusDone, .eventSoon: model.wideSize
         case .newSong: model.songSize
+        case .music: model.musicSize
         case .expanded: model.expandedSize
         }
     }
@@ -42,6 +44,7 @@ struct IslandView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .ignoresSafeArea()
             .animation(motion, value: model.state)
+            .animation(motion, value: model.expandedSize)
     }
 
     private var motion: Animation {
@@ -51,11 +54,9 @@ struct IslandView: View {
 
     private var expandedContent: some View {
         VStack(spacing: 12) {
-            HStack {
-                ClockView()
-                Spacer()
-                if let battery = model.battery {
-                    BatteryView(battery: battery)
+            if let song = model.song {
+                SongRow(song: song) {
+                    MusicControls(isPlaying: song.isPlaying, send: sendMusicCommand)
                 }
             }
             FocusControls(session: model.focus, start: startFocus, stop: stopFocus)
@@ -65,7 +66,7 @@ struct IslandView: View {
         }
         .padding(.horizontal, 24)
         .foregroundStyle(.white)
-        .frame(width: model.expandedSize.width, height: IslandLayout.expandedContentHeight)
+        .frame(width: model.expandedSize.width, height: model.expandedSize.height - model.notchHeight)
         .padding(.top, model.notchHeight)
         .modifier(BlurIn(isVisible: model.state == .expanded))
     }
@@ -73,7 +74,10 @@ struct IslandView: View {
     private var songContent: some View {
         ZStack {
             if let song = model.song {
-                SongRow(song: song)
+                SongRow(song: song) {
+                    SoundWave(isPlaying: song.isPlaying)
+                        .font(.title3)
+                }
             }
         }
         .padding(.horizontal, 20)
@@ -112,14 +116,18 @@ struct IslandView: View {
                         Text(minutes == 0 ? "now" : "\(minutes) min")
                     }
                 }
+            case .music:
+                CoverTile(size: 20)
+                Spacer()
+                SoundWave(isPlaying: true)
             case .collapsed, .newSong, .expanded:
                 EmptyView()
             }
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, model.state == .music ? 12 : 20)
         .font(.headline)
         .foregroundStyle(wideColor)
-        .frame(width: model.wideSize.width, height: model.notchHeight)
+        .frame(width: model.state == .music ? model.musicSize.width : model.wideSize.width, height: model.notchHeight)
         .id(model.state)
         .transition(reduceMotion ? AnyTransition.opacity : AnyTransition(.blurReplace))
     }

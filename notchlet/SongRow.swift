@@ -1,13 +1,12 @@
 import SwiftUI
 
-struct SongRow: View {
+struct SongRow<Trailing: View>: View {
     let song: Song
+    @ViewBuilder let trailing: Trailing
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: "music.note")
-                .font(.title3)
-                .foregroundStyle(.pink)
+            CoverTile(size: 34)
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: song.title)
                     .font(.system(.subheadline, design: .rounded, weight: .semibold))
@@ -19,10 +18,7 @@ struct SongRow: View {
             }
             .lineLimit(1)
             Spacer(minLength: 8)
-            Image(systemName: "waveform")
-                .font(.title3)
-                .foregroundStyle(.pink)
-                .symbolEffect(.variableColor.iterative, isActive: song.isPlaying)
+            trailing
         }
     }
 }

@@ -19,7 +19,8 @@ final class IslandController {
         let hostingView = IslandHostingView(rootView: IslandView(
             model: model,
             startFocus: { [weak self] minutes in self?.startFocus(minutes: minutes) },
-            stopFocus: { [weak self] in self?.stopFocus() }
+            stopFocus: { [weak self] in self?.stopFocus() },
+            sendMusicCommand: { [weak self] command in self?.sendMusicCommand(command) }
         ))
         hostingView.sizingOptions = []
         hostingView.safeAreaRegions = []
@@ -37,11 +38,13 @@ final class IslandController {
             panel.orderOut(nil)
             return
         }
-        let newLayout = IslandLayout(screen: screen)
+        var newLayout = IslandLayout(screen: screen)
+        newLayout.showsSong = model.song != nil
         layout = newLayout
         model.collapsedSize = newLayout.collapsedSize
         model.wideSize = newLayout.wideSize
         model.songSize = newLayout.songSize
+        model.musicSize = newLayout.musicSize
         model.expandedSize = newLayout.expandedSize
         model.notchHeight = newLayout.notchSize.height
         panel.setFrame(newLayout.windowFrame, display: true)
@@ -87,16 +90,30 @@ final class IslandController {
     private func updateSong(_ song: Song?, from player: MusicPlayer) {
         guard song?.isPlaying == true || model.song?.player == player else { return }
         model.song = song
+        layout?.showsSong = song != nil
+        model.expandedSize = layout?.expandedSize ?? .zero
         if let song, song.isPlaying, !song.isSameTrack(as: lastShownSong) {
             lastShownSong = song
             showBriefly(.newSong, seconds: 4)
+        } else {
+            settle()
         }
+    }
+
+    private func sendMusicCommand(_ command: MusicCommand) {
+        guard let player = model.song?.player else { return }
+        MusicRemote.send(command, to: player)
     }
 
     private func updateNextEvent(_ event: CalendarEvent?) {
         model.hasCalendarAccess = true
         model.nextEvent = event
-        if [.collapsed, .focus, .eventSoon].contains(model.state) {
+        settle()
+    }
+
+    private func settle() {
+        let isShowingOldSong = model.state == .newSong && model.song == nil
+        if isShowingOldSong || [.collapsed, .focus, .eventSoon, .music].contains(model.state) {
             setState(restingState)
         }
     }
@@ -147,7 +164,7 @@ final class IslandController {
         if let event = model.nextEvent, event.minutesUntilStart(from: .now) <= minutesBeforeEvent {
             return .eventSoon
         }
-        return .collapsed
+        return model.song?.isPlaying == true ? .music : .collapsed
     }
 
     private func updateHover() {
