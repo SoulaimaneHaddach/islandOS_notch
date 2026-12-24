@@ -95,33 +95,34 @@ notchlet collects no data and runs in the macOS App Sandbox.
 
 ## How it works
 
-The project has no third-party libraries. It uses SwiftUI to draw, and AppKit for the windows above the menu bar.
+The project has no third-party libraries. It uses SwiftUI to draw, and AppKit for the windows above the menu bar. The code is in `notchlet/`, with one folder for each part of the app.
 
-| Files | Role |
-| --- | --- |
-| `NotchletApp` | Starts the app and shows the menu bar menu |
-| `IslandController` | Connects everything and decides what the island shows |
-| `IslandState`, `IslandModel` | Hold what the island is showing now |
-| `IslandLayout` | Finds the notch and calculates sizes |
-| `IslandView`, `IslandShape`, `IslandPanel` | Draw the island, and the transparent window it lives in |
-| `MusicMonitor`, `MusicRemote`, `Song` | Know what is playing and control it |
-| `SongPanel`, `SongProgress`, `MusicControls` | The music part of the open island |
-| `AlbumColor`, `VividColor` | Find the strongest color in the album cover |
-| `FocusSession`, `FocusControls`, `BreakStepper` | The focus timer and the breaks |
-| `FocusHistory`, `FocusPage` | Count your sessions and show the last 7 days |
-| `GitHubMonitor`, `GitHubYear`, `GitHubView`, `GitHubSettings` | Read and show your public GitHub squares |
-| `CalendarMonitor`, `BatteryMonitor` | Read the calendar and the battery from macOS |
-| `CalendarMonth`, `CalendarPage`, `MonthGrid`, `EventCard` | The calendar page |
-| `CornerButton`, `CornerButtons` | The keep awake, mirror and settings buttons |
-| `MeetingLink` | Find the meeting link in an event |
-| `FileDragMonitor`, `FileDropView`, `FileShelf` | Catch files and keep them on the shelf |
-| `IslandPage`, `PageButtons`, `SwipeMonitor` | The pages of the island and the swipe between them |
-| `CopyMonitor`, `CopiedText`, `CopiedPage` | Remember and show the texts you copied |
-| `MirrorCamera`, `MirrorView` | The camera mirror |
-| `KeepAwake` | Stops the Mac from going to sleep |
-| `Friend`, `Pet`, `PetGames`, `PetMood`, `PetsController` | How your friends move, rest, play and react |
-| `CatBody`, `PetBubble`, `PetColors`, `RobotBody`, `Ball` | Drawings made in code, with no image files |
-| `Setting`, `SettingsView`, `SettingsWindow` | The settings |
+| Folder | Files | Role |
+| --- | --- | --- |
+| **App** | `NotchletApp` | Starts the app and shows the menu bar menu |
+| **Island** | `IslandController` | Connects everything and decides what the island shows |
+| | `IslandState`, `IslandModel` | Hold what the island is showing now |
+| | `IslandLayout` | Finds the notch and calculates sizes |
+| | `IslandView`, `IslandShape`, `IslandPanel` | Draw the island, and the transparent window it lives in |
+| | `IslandPage`, `PageButtons`, `SwipeMonitor` | The pages of the island and the swipe between them |
+| | `CornerButton`, `CornerButtons` | The keep awake, mirror and settings buttons |
+| **Music** | `MusicMonitor`, `MusicRemote`, `Song` | Know what is playing and control it |
+| | `SongPanel`, `SongProgress`, `MusicControls` | The music part of the open island |
+| | `AlbumColor`, `VividColor` | Find the strongest color in the album cover |
+| **Focus** | `FocusSession`, `FocusControls`, `BreakStepper` | The focus timer and the breaks |
+| | `FocusHistory`, `FocusPage` | Count your sessions and show the last 7 days |
+| **Calendar** | `CalendarMonitor` | Reads the calendar from macOS |
+| | `CalendarMonth`, `CalendarPage`, `MonthGrid`, `EventCard` | The calendar page |
+| | `MeetingLink` | Find the meeting link in an event |
+| **GitHub** | `GitHubMonitor`, `GitHubYear`, `GitHubView`, `GitHubSettings` | Read and show your public GitHub squares |
+| **Friends** | `Friend`, `Pet`, `PetGames`, `PetMood`, `PetsController` | How your friends move, rest, play and react |
+| | `CatBody`, `PetBubble`, `PetColors`, `RobotBody`, `Ball` | Drawings made in code, with no image files |
+| **Tools** | `FileDragMonitor`, `FileDropView`, `FileShelf` | Catch files and keep them on the shelf |
+| | `CopyMonitor`, `CopiedText`, `CopiedPage` | Remember and show the texts you copied |
+| | `MirrorCamera`, `MirrorView` | The camera mirror |
+| | `KeepAwake` | Stops the Mac from going to sleep |
+| | `BatteryMonitor` | Reads the battery from macOS |
+| **Settings** | `Setting`, `SettingsView`, `SettingsWindow` | The settings |
 
 ## License
 
