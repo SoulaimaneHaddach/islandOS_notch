@@ -35,6 +35,14 @@ notchlet turns the notch into a small live space for music, a focus timer, files
 
 notchlet also follows the Reduce Motion accessibility setting. In Low Power Mode, your friends stay where they are to save battery, and only run if a fast mouse scares them.
 
+## Download
+
+1. Download `notchlet.zip` from the [latest release](https://github.com/SoulaimaneHaddach/islandOS_notch/releases/latest) and open it.
+2. Move notchlet to your Applications folder and open it.
+3. macOS blocks it the first time, because the app is not checked by Apple. Go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
+
+You need macOS 14 or later. You don't need Xcode.
+
 ## Requirements
 
 - macOS 14 or later
