@@ -68,7 +68,7 @@ struct IslandLayout {
         page == .home && showsShelf && mouse.y < frame(for: expandedSize).minY + Self.shelfHeight
     }
 
-    private func frame(for size: CGSize) -> CGRect {
+    func frame(for size: CGSize) -> CGRect {
         CGRect(
             x: notchCenterX - size.width / 2,
             y: screenFrame.maxY - size.height,

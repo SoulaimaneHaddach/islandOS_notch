@@ -1,6 +1,10 @@
 import SwiftUI
 
 struct IslandShape: Shape {
+    // Shared by the normal island and the lock screen, so both always look the same.
+    static let notch = IslandShape(topRadius: 0, bottomRadius: 10)
+    static let wide = IslandShape(topRadius: 8, bottomRadius: 12)
+
     var topRadius: CGFloat
     var bottomRadius: CGFloat
 

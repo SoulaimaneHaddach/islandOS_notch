@@ -34,6 +34,15 @@ final class IslandModel {
     var gitHub = GitHubState.off
     var songNeighbor = SongNeighbor.focus
 
+    var size: CGSize {
+        switch state {
+        case .collapsed: collapsedSize
+        case .charging, .focus, .focusDone, .breakDone, .eventSoon: wideSize
+        case .music: musicSize
+        case .expanded: expandedSize
+        }
+    }
+
     var showsGitHubAtHome: Bool {
         songNeighbor == .gitHub && gitHub != .off
     }

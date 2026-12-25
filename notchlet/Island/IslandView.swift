@@ -20,19 +20,10 @@ struct IslandView: View {
     let showPage: (IslandPage) -> Void
     let copyAgain: (CopiedText) -> Void
 
-    private var size: CGSize {
-        switch model.state {
-        case .collapsed: model.collapsedSize
-        case .charging, .focus, .focusDone, .breakDone, .eventSoon: model.wideSize
-        case .music: model.musicSize
-        case .expanded: model.expandedSize
-        }
-    }
-
     private var shape: IslandShape {
         switch model.state {
-        case .collapsed: IslandShape(topRadius: 0, bottomRadius: 10)
-        case .charging, .focus, .focusDone, .breakDone, .eventSoon, .music: IslandShape(topRadius: 8, bottomRadius: 12)
+        case .collapsed: .notch
+        case .charging, .focus, .focusDone, .breakDone, .eventSoon, .music: .wide
         case .expanded: IslandShape(topRadius: 18, bottomRadius: 36)
         }
     }
@@ -43,7 +34,7 @@ struct IslandView: View {
             .overlay(alignment: .top) { expandedContent }
             .overlay(alignment: .top) { wideContent }
             .clipShape(shape)
-            .frame(width: size.width, height: size.height)
+            .frame(width: model.size.width, height: model.size.height)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .ignoresSafeArea()
             .animation(motion, value: model.state)
