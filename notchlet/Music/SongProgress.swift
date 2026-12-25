@@ -3,6 +3,7 @@ import SwiftUI
 struct SongProgress: View {
     let song: Song
     let color: Color
+    var isSmooth = true
 
     var body: some View {
         EverySecond(start: song.updatedAt) { date in
@@ -11,7 +12,7 @@ struct SongProgress: View {
                 Text(timeText(position))
                     .frame(width: 34, alignment: .leading)
                 bar(fraction: song.duration > 0 ? position / song.duration : 0)
-                    .animation(.linear(duration: 1), value: position)
+                    .animation(isSmooth ? .linear(duration: 1) : nil, value: position)
                     .geometryGroup()
                 Text("-" + timeText(song.duration - position))
                     .frame(width: 34, alignment: .trailing)
