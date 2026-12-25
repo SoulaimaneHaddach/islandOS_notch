@@ -18,6 +18,7 @@ struct SettingsView: View {
                 FocusLengthStepper("Third button", length: .long)
                 BreakStepper()
             }
+            LockScreenSettings()
             GitHubSettings()
             FriendSettings("First friend in the menu bar", friend: .first)
             FriendSettings("Second friend in the menu bar", friend: .second)
