@@ -8,6 +8,8 @@ enum Setting: String, CaseIterable {
     case copied = "keepsCopied"
     case mirror = "showsMirror"
     case keepAwake = "showsKeepAwake"
+    case lockScreenLock = "showsLockScreenLock"
+    case lockScreenMusic = "showsLockScreenMusic"
     case hoverFeel = "playsHoverFeel"
     case reactions = "friendsReact"
 

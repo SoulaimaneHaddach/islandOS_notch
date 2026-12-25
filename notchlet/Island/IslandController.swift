@@ -9,6 +9,11 @@ final class IslandController {
     private let keepAwake = KeepAwake()
     private let camera = MirrorCamera()
     private let mostCopied = 20
+    private lazy var lockScreen = LockScreenController(
+        islandModel: model,
+        sendMusicCommand: { [weak self] command in self?.sendMusicCommand(command) },
+        onLock: { [weak self] in self?.closeForLock() }
+    )
     private var layout: IslandLayout?
     private var mouseMonitors: [Any] = []
     private var batteryMonitor: BatteryMonitor?
@@ -69,9 +74,11 @@ final class IslandController {
         watchMusic()
         watchGitHub()
         watchSettings()
+        lockScreen.start()
     }
 
     func moveToNotch() {
+        lockScreen.moveToNotch()
         guard let screen = NSScreen.forIsland else {
             layout = nil
             panel.orderOut(nil)
@@ -534,8 +541,14 @@ final class IslandController {
         return model.song?.isPlaying == true ? .music : .collapsed
     }
 
+    private func closeForLock() {
+        if model.state == .expanded {
+            setState(restingState)
+        }
+    }
+
     private func updateHover() {
-        guard let layout else { return }
+        guard let layout, !lockScreen.isShown else { return }
         let mouse = NSEvent.mouseLocation
         if layout.isMouseOnIsland(mouse, state: model.state) {
             lastPageSize = nil
