@@ -22,6 +22,7 @@ notchlet turns the notch into a small live space for music, a focus timer, files
 - **Copied things:** swipe left on the island with two fingers to see the last 20 texts you copied. Click one to copy it again.
 - **Mirror** to check your camera before a call.
 - **Keep awake** button that stops the Mac from going to sleep.
+- **Lock screen:** a small lock next to the notch while your Mac is locked, and a music card with your song and its buttons, like on iPhone. Apple has no official way to do this, so a macOS update can break it. Anyone near your Mac can see the song, so you can turn the lock and the music card on or off separately in the settings. There you can also choose how dark or glassy the card is.
 - **Charging** animation with the battery level when you plug in the charger.
 
 **In the menu bar**
@@ -122,6 +123,10 @@ The project has no third-party libraries. It uses SwiftUI to draw, and AppKit fo
 | | `MirrorCamera`, `MirrorView` | The camera mirror |
 | | `KeepAwake` | Stops the Mac from going to sleep |
 | | `BatteryMonitor` | Reads the battery from macOS |
+| **Lock screen** | `LockScreenController` | Knows when the Mac is locked, and shows the lock and the music card |
+| | `LockScreenView`, `LockScreenMusic`, `DarkGlass` | Draw the small lock and the music card |
+| | `LockScreenPanel`, `LockScreenSpace` | The windows above the lock screen |
+| | `LockScreenSettings` | The on/off switches and the glass slider |
 | **Settings** | `Setting`, `SettingsView`, `SettingsWindow` | The settings |
 
 ## License
